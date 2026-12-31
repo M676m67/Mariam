@@ -1,0 +1,88 @@
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Tajawal,sans-serif;color:#3b2352;background:#fff7fa;min-height:100vh;padding:16px;line-height:1.7}
+header,form{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+header a{color:#7d6a93;text-decoration:none}
+header b{font:700 28px 'Aref Ruqaa',serif;color:#8b5cf6}
+.mini{--a:#ffd9e6;--b:#fff4f7;text-align:center;border-radius:160px 160px 28px 28px;border:2px solid #fff;outline:1px solid #8b5cf655;outline-offset:6px;background:linear-gradient(170deg,var(--a),var(--b));padding:44px 24px 24px;margin:12px 8px 26px;transition:.4s;overflow-wrap:anywhere}
+.mini strong{display:block;font:700 40px 'Aref Ruqaa',serif;color:#8b5cf6}
+.mini p{white-space:pre-wrap;max-height:110px;overflow:hidden}
+.tabs{display:flex;background:#fff9;border-radius:99px;padding:5px;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:99px;padding:8px 16px}
+.tabs button{flex:1}
+.tabs .on{background:#8b5cf6;color:#fff;font-weight:800}
+label{display:block;font-weight:800;margin:14px 0}
+input,textarea{display:block;width:100%;margin-top:6px;font:inherit;color:#3b2352;background:#fffb;border:1px solid #e8dcf5;border-radius:18px;padding:13px 16px;color-scheme:light;transition:.3s}
+input:focus,textarea:focus{outline:2px solid #8b5cf6;transform:scale(1.02)}
+textarea{min-height:130px;resize:vertical}
+h3{margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid #e8dcf5;background:#fffb}
+.chips button.on{border-color:#8b5cf6;box-shadow:0 6px 18px #8b5cf655;transform:translateY(-3px)}
+.main{display:block;width:100%;margin-top:14px;padding:14px;font-weight:800;color:#fff;background:linear-gradient(120deg,#f0648f,#8b5cf6)}
+.ghost{background:none;border:1px solid #8b5cf6;color:#8b5cf6}
+#status{text-align:center;color:#7d6a93;margin:12px 0}
+
+button{transition:transform .35s cubic-bezier(.2,.9,.3,1.6),box-shadow .3s,background-color .3s}
+button:active{transform:scale(.92)}
+.mini{animation:rise .8s both,bob 5s 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+section>*{animation:rise .6s cubic-bezier(.2,.9,.3,1.2) backwards}
+section>:nth-child(2){animation-delay:.07s}section>:nth-child(3){animation-delay:.14s}section>:nth-child(4){animation-delay:.21s}section>:nth-child(n+5){animation-delay:.28s}
+
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:leave .35s ease both}
+::view-transition-new(root){animation:enter .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes leave{to{opacity:0;transform:scale(.96)}}
+@keyframes enter{from{opacity:0;transform:translateY(40px)}}
+html{scroll-behavior:smooth}
+.blob{position:fixed;z-index:-1;width:130vmax;height:130vmax;border-radius:50%;pointer-events:none;will-change:transform;animation:drift 18s ease-in-out infinite alternate}
+.blob.one{background:radial-gradient(closest-side,#ffc2d6cc,#ffc2d600);top:-65vmax;right:-65vmax}
+.blob.two{background:radial-gradient(closest-side,#cdbcffcc,#cdbcff00);bottom:-65vmax;left:-65vmax;animation-delay:-6s}
+.blob.three{background:radial-gradient(closest-side,#ffe3b599,#ffe3b500);top:0;left:-30vmax;animation-delay:-12s}
+@keyframes drift{to{transform:translate3d(8vmax,10vmax,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.95)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}}
+
+*:focus {
+  outline: none !important;
+}
+
+a, button, input, img, div, select, textarea {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent; 
+}
+.ico{width:1.25em;height:1.25em;vertical-align:-.3em;display:inline-block}
+body{isolation:isolate}
+
+.floaties{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.floaties img{position:absolute;bottom:-60px;opacity:0;animation:soar linear infinite;will-change:transform}
+@keyframes soar{10%{opacity:.55}50%{transform:translate3d(34px,-55vh,0) rotate(160deg)}85%{opacity:.45}to{transform:translate3d(-20px,-112vh,0) rotate(340deg)}}
+
+.spark{position:fixed;width:16px;height:16px;pointer-events:none;z-index:20}
+.mini{position:relative;overflow:hidden}
+.mini::after{content:'';position:absolute;top:0;bottom:0;width:45%;left:0;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:translateX(-130%) skewX(-18deg);animation:gleam 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes gleam{55%,100%{transform:translateX(330%) skewX(-18deg)}}
+input,textarea{transition:transform .35s cubic-bezier(.2,.9,.3,1.5),box-shadow .3s,border-color .3s}
+input:focus,textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 4px #8b5cf626,0 10px 26px #8b5cf62e}
+.tabs{position:relative;isolation:isolate}
+.tabs::before{content:'';position:absolute;z-index:-1;top:5px;bottom:5px;right:5px;width:calc(50% - 5px);border-radius:99px;background:#8b5cf6;transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
+.tabs:has(button:last-child.on)::before{transform:translateX(-100%)}
+.tabs .on{background:none}
+.chips button{animation:chip .5s cubic-bezier(.2,.9,.3,1.6) backwards}
+.chips button:nth-child(2){animation-delay:.05s}.chips button:nth-child(3){animation-delay:.1s}.chips button:nth-child(4){animation-delay:.15s}.chips button:nth-child(n+5){animation-delay:.2s}
+@keyframes chip{from{opacity:0;transform:scale(.6)}}
+.main{position:relative;background-size:200% 100%!important;animation:flow 3.5s linear infinite}
+.main.ghost{animation:none}
+@keyframes flow{to{background-position:200% 0}}
+.chips.still button{animation:none}
+
+.chips button.dot{display:flex;align-items:center;gap:6px}
+.chips button.dot::before{content:'';width:18px;height:18px;border-radius:50%;background:var(--dot);box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #8b5cf655}
+.upload{border:2px dashed #8b5cf6;border-radius:22px;padding:18px;text-align:center;background:#fff9;cursor:pointer;color:#8b5cf6}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}
+#shots{display:flex;flex-wrap:wrap;gap:8px}
+#shots button{padding:4px;border-radius:14px;background:#fff;box-shadow:0 6px 14px #8b5cf633;animation:rise .5s}
+#shots img{display:block;width:74px;height:74px;object-fit:cover;border-radius:10px}
+#photoNote{color:#7d6a93;font-size:14px;margin-top:6px}

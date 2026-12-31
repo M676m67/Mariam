@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لمسة | اكتب رسالتك</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="create.css">
+</head>
+<body>
+<div class="blob one"></div><div class="blob two"></div><div class="blob three"></div>
+<header><a href="home.html">الرئيسية</a><b>لمسة <img class="ico" src="star.svg" alt=""></b></header>
+<form id="f">
+<div class="mini" id="mini"><small id="mTop">رسالة إلى</small><strong id="mTo">حبيبي</strong><p id="mMsg">كلامك يظهر هنا</p></div>
+<nav class="tabs"><button type="button" class="on" data-tab="0">١ اكتبها</button><button type="button" data-tab="1">٢ زيّنها</button></nav>
+<section data-page="0">
+<label>لمين؟<input name="to" maxlength="30" placeholder="الاسم"></label>
+<label>اسمك<input name="from" maxlength="30"></label>
+<label>رسالتك<textarea name="msg" maxlength="600" placeholder="اكتب من قلبك..."></textarea></label>
+<div class="chips" id="ready"></div>
+<button type="button" class="main" data-tab="1">التالي: زيّنها</button>
+</section>
+<section data-page="1" hidden>
+<h3>طريقة الفتح</h3><div class="chips" id="openers"></div>
+<h3>اللون</h3><div class="chips" id="colors"></div>
+<h3>صور تذكارية</h3>
+<label class="upload">أضف صور (لين 5)<input id="photos" type="file" accept="image/*" multiple></label>
+<div id="shots"></div>
+<p id="photoNote">تظهر في المعاينة على جهازك، وما تنتقل مع الرابط حاليًا</p>
+<label>فوق الاسم<input name="top" maxlength="30" placeholder="اليوم يومك"></label>
+<label>آخر كلمة<input name="last" maxlength="50" placeholder="الله لا يحرمني منك"></label>
+<label>سؤال بالآخر<input name="q" maxlength="80" placeholder="تسامحني؟"></label>
+<label>عداد أيامكم سوا<input name="date" type="date"></label>
+<label>تنفتح بوقتها<input name="open" type="datetime-local"></label>
+<button type="button" class="main" id="preview">معاينة</button>
+<button type="button" class="main ghost" id="copy">انسخ رابط الرسالة</button>
+<p id="status"></p>
+<input id="link" hidden readonly dir="ltr" aria-label="رابط الرسالة">
+</section>
+</form>
+<script src="create.js"></script>
+</body>
+</html>
