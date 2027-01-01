@@ -71,3 +71,20 @@ html.app.app-home .tile{min-height:140px}
 .lm-splash.go{opacity:0;transform:scale(1.08);pointer-events:none}
 @keyframes lm-beat{50%{transform:scale(1.08)}}
 @keyframes lm-load{from{transform:scaleX(0)}}
+
+.lm-back{position:fixed;top:14px;right:14px;z-index:30;display:flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 10px;border:0;border-radius:99px;background:#fffffff2;color:#7c4dff;font:800 15px 'Tajawal',sans-serif;box-shadow:0 8px 22px #7c4dff33;cursor:pointer;transition:transform .25s}
+.lm-back:active{transform:scale(.9)}
+.lm-back svg,.lm-box li svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lm-back svg{width:20px;height:20px}
+section.lm-install{max-width:760px;margin:auto;padding:30px 18px;scroll-margin-top:76px}
+.lm-box{text-align:center;padding:28px 18px;border-radius:34px;background:linear-gradient(160deg,#fff,#ffe6f0);box-shadow:0 18px 40px #7c4dff22}
+.lm-box>img{width:92px;height:92px;border-radius:26px;box-shadow:0 14px 28px #8b5cf655}
+.lm-box h2{margin:12px 0 16px;font-size:24px;line-height:1.5}
+.lm-box ul{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.lm-box ul li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:22px;background:#fff}
+.lm-box li svg{width:30px;height:30px;color:#8b5cf6}
+.lm-box li small{color:#8a759f;font-size:12px}
+.lm-get{border:0;border-radius:99px;padding:14px 38px;font:800 17px 'Tajawal',sans-serif;color:#fff;background:linear-gradient(120deg,#f0648f,#8b5cf6);box-shadow:0 12px 26px #b04fd055;cursor:pointer;transition:transform .25s}
+.lm-get:hover{transform:scale(1.05)}
+.lm-box ol{text-align:start;margin:18px 0 0;padding-inline-start:22px;font-size:14px}
+@media(min-width:900px){section.lm-install{max-width:1080px}.lm-box ul{grid-template-columns:repeat(4,1fr)}}

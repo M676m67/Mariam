@@ -48,5 +48,33 @@
         }
       ]
     }
+  ],
+  "description": "اكتب رسالة تنفتح بلمسة: شمع، قلب، وردة وصور تذكارية",
+  "categories": [
+    "social",
+    "lifestyle"
+  ],
+  "screenshots": [
+    {
+      "src": "shot-home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "الرئيسية"
+    },
+    {
+      "src": "shot-write.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "اكتب رسالتك"
+    },
+    {
+      "src": "shot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "لمسة على اللابتوب"
+    }
   ]
 }

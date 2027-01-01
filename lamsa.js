@@ -218,3 +218,54 @@
   }, {passive: true})
   document.addEventListener('pointerleave', release)
 })()
+
+;(() => {
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  const page = (location.pathname.split('/').pop() || 'home.html').replace('.html', '') || 'home'
+  const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
+  const make = (tag, cls, html) => {
+    const x = document.createElement(tag)
+    x.className = cls
+    if (html) x.innerHTML = html
+    return x
+  }
+  const own = document.referrer.startsWith(location.origin + '/')
+
+  if (page !== 'home' && page !== 'index' && (page !== 'message' || app || own)) {
+    const back = make('button', 'lm-back', svg('M9 5l7 7-7 7') + '<span>رجوع</span>')
+    back.type = 'button'
+    back.onclick = () => own && history.length > 1 ? history.back() : lamsaGo('home.html')
+    document.body.append(back)
+  }
+
+  const hero = document.getElementById('top')
+  if (app || !hero) return
+  const card = make('section', 'lm-install', '<div class="lm-box"><img src="icon-192.png" alt=""><h2>ثبّت لمسة على جهازك</h2><ul>' +
+    '<li>' + svg('M12 3v12M7 10l5 5 5-5M5 21h14') + '<b>بدون متجر</b><small>تثبيت من المتصفح</small></li>' +
+    '<li>' + svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5') + '<b>شاشة كاملة</b><small>بدون شريط العنوان</small></li>' +
+    '<li>' + svg('M13 2L4 14h7l-1 8 9-12h-7z') + '<b>تفتح بدون نت</b><small>بعد أول مرة</small></li>' +
+    '<li>' + svg('M12 20C-6 9 5-1 12 7c7-8 18 2 0 13z') + '<b>اختصارات</b><small>اضغط مطولًا على الأيقونة</small></li>' +
+    '</ul><button type="button" class="lm-get">ثبّت التطبيق</button>' +
+    '<ol hidden><li>في أندرويد: افتح قائمة Chrome ثم «تثبيت التطبيق»</li><li>في آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»</li><li>في اللابتوب: أيقونة التثبيت في شريط العنوان</li></ol></div>')
+  card.id = 'install'
+  const after = document.querySelector('.ribbons') || hero
+  after.after(card)
+
+  let prompt = null
+  const button = card.querySelector('.lm-get')
+  const steps = card.querySelector('ol')
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault()
+    prompt = e
+  })
+  addEventListener('appinstalled', () => {
+    button.textContent = 'تم التثبيت'
+    button.disabled = true
+  })
+  button.onclick = async () => {
+    if (!prompt) return void (steps.hidden = !steps.hidden)
+    prompt.prompt()
+    await prompt.userChoice.catch(() => {})
+    prompt = null
+  }
+})()
