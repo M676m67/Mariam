@@ -22,3 +22,52 @@ body{animation:lm-enter .4s ease;transition:opacity .28s ease}
 body.lm-leave{opacity:0}
 @keyframes lm-enter{from{opacity:0}}
 .paper,.to,.last{unicode-bidi:plaintext}
+
+.lm-trail{position:fixed;width:16px;margin:10px 0 0 10px;z-index:50;pointer-events:none;animation:lm-trail .9s ease-out forwards}
+@keyframes lm-trail{to{transform:translateY(28px) scale(.2) rotate(90deg);opacity:0}}
+html.desk .lm-sky{translate:calc(var(--mx,0) * -40px) calc(var(--my,0) * -26px);transition:translate .5s ease-out}
+html.desk .stage{transform:perspective(900px) rotateY(calc(var(--mx,0) * 16deg)) rotateX(calc(var(--my,0) * -12deg));transition:transform .35s ease-out}
+html.desk .orb{translate:calc(var(--mx,0) * 60px) calc(var(--my,0) * 46px);transition:translate .5s ease-out}
+html.desk .o2,html.desk .o4{translate:calc(var(--mx,0) * -70px) calc(var(--my,0) * -40px)}
+html.desk .hero h1{translate:calc(var(--mx,0) * -12px) calc(var(--my,0) * -8px)}
+html.desk #mini{translate:calc(var(--mx,0) * 18px) calc(var(--my,0) * 14px)}
+html.desk :is(.main,.go,.fab,.soft){transition:translate .25s ease-out,transform .25s,box-shadow .3s}
+html.desk :is(.main,.go,.soft):hover{transform:scale(1.07);box-shadow:0 16px 34px #b04fd066}
+html.desk :is(.tile,.line li,article){position:relative;transition:transform .25s ease-out,box-shadow .3s}
+html.desk :is(.tile,.line li,article):hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px);box-shadow:0 28px 48px #7c4dff38}
+html.desk :is(.tile,.line li,article)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--px,50%) var(--py,50%),#ffffffb0,transparent 65%)}
+html.desk :is(.tile,.line li,article):hover::after{opacity:.75}
+html.desk .tile:hover img{animation:lm-wiggle .7s ease}
+@keyframes lm-wiggle{30%{transform:scale(1.18) rotate(-10deg)}65%{transform:scale(1.1) rotate(8deg)}}
+html.desk :is(.chips button,.links a,summary){transition:translate .25s,background .3s}
+html.desk :is(.chips button,.links a):hover{translate:0 -4px}
+html.desk details{transition:box-shadow .3s}
+html.desk details:hover{box-shadow:0 16px 32px #7c4dff30}
+
+html.app{overscroll-behavior:none}
+html.app body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html.app :is(input,textarea){-webkit-user-select:text;user-select:text}
+html.app :is(nav#nav,.menu){display:none}
+html.app.app-message .menu{display:block}
+html.app:not(.app-message) body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+html.app.app-home :is(.stage,.ribbons,#how,#faq,footer,.hero .soft){display:none}
+html.app.app-home .hero{display:block;min-height:0;padding:28px 18px 0;text-align:center}
+html.app.app-home .hero h1{font-size:34px}
+html.app.app-home .hero .buttons{display:flex;justify-content:center}
+html.app.app-home section#surprises{padding-top:22px}
+html.app.app-home .tile{min-height:140px}
+.lm-bar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fffffffa;border-radius:28px 28px 0 0;box-shadow:0 -8px 28px #7c4dff26}
+.lm-bar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;color:#9a86b5;text-decoration:none;font:700 12px 'Tajawal',sans-serif;transition:color .3s,transform .25s}
+.lm-bar a:active{transform:scale(.88)}
+.lm-bar a.on{color:#7c4dff}
+.lm-bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lm-bar .on svg{animation:lm-pop .5s cubic-bezier(.2,.9,.3,1.8)}
+@keyframes lm-pop{from{transform:scale(.5) translateY(6px)}}
+.lm-bar .tab-create svg{width:52px;height:52px;padding:13px;margin-top:-28px;border-radius:50%;color:#fff;stroke-width:2.6;background:linear-gradient(135deg,#ff8fb1,#8b5cf6);box-shadow:0 10px 22px #8b5cf666,0 0 0 5px #fff}
+.lm-splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#ffd3e4,#efe4ff);transition:opacity .6s,transform .6s}
+.lm-splash img{width:128px;height:128px;border-radius:36px;box-shadow:0 20px 40px #8b5cf655;animation:lm-beat 1s ease-in-out infinite}
+.lm-splash b{font:700 44px 'Aref Ruqaa',serif;color:#7c4dff}
+.lm-splash i{width:120px;height:5px;border-radius:9px;background:linear-gradient(90deg,#f0648f,#8b5cf6);transform-origin:right;animation:lm-load 1.3s ease-in-out both}
+.lm-splash.go{opacity:0;transform:scale(1.08);pointer-events:none}
+@keyframes lm-beat{50%{transform:scale(1.08)}}
+@keyframes lm-load{from{transform:scaleX(0)}}

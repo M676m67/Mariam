@@ -127,3 +127,94 @@
     setTimeout(() => box.remove(), 1000)
   }, true)
 })()
+
+;(() => {
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const page = (location.pathname.split('/').pop() || 'home.html').replace('.html', '') || 'home'
+  const make = (tag, cls) => {
+    const x = document.createElement(tag)
+    if (cls) x.className = cls
+    return x
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
+
+  if (app) {
+    document.documentElement.classList.add('app', 'app-' + (page === 'index' ? 'home' : page))
+    let seen = false
+    try {
+      seen = !!sessionStorage.getItem('lamsaSplash')
+      sessionStorage.setItem('lamsaSplash', '1')
+    } catch {}
+    if (!seen) {
+      const splash = make('div', 'lm-splash')
+      splash.innerHTML = '<img src="icon-512.png" alt=""><b>لمسة</b><i></i>'
+      document.body.append(splash)
+      setTimeout(() => splash.classList.add('go'), 1300)
+      setTimeout(() => splash.remove(), 2000)
+    }
+    if (page !== 'message') {
+      const now = page === 'index' ? 'home' : page
+      const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
+      const tab = (to, label, d) => '<a href="' + to + '.html" class="' + (now === to ? 'on ' : '') + 'tab-' + to + '">' + icon(d) + '<span>' + label + '</span></a>'
+      const bar = make('div', 'lm-bar')
+      bar.setAttribute('role', 'navigation')
+      bar.innerHTML = tab('home', 'الرئيسية', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z') +
+        tab('create', 'رسالة', 'M12 5v14M5 12h14') +
+        tab('mine', 'كتاباتي', 'M12 20C-6 9 5-1 12 7c7-8 18 2 0 13z')
+      document.body.append(bar)
+    }
+  }
+
+  if (still || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches) return
+  const root = document.documentElement
+  root.classList.add('desk')
+  let x = 0, y = 0, queued = false, lastTrail = 0, held, tile
+
+  const release = () => {
+    if (held) held.style.translate = ''
+    held = null
+  }
+  addEventListener('pointermove', e => {
+    x = e.clientX
+    y = e.clientY
+    const target = e.target.closest?.('.main, .go, .fab, .soft') || null
+    if (target !== held) release()
+    held = target
+    const card = e.target.closest?.('.tile, .line li, article') || null
+    if (tile && tile !== card) ['--rx', '--ry'].forEach(p => tile.style.removeProperty(p))
+    tile = card
+    if (!queued) {
+      queued = true
+      requestAnimationFrame(() => {
+        queued = false
+        root.style.setProperty('--mx', (x / innerWidth - .5).toFixed(3))
+        root.style.setProperty('--my', (y / innerHeight - .5).toFixed(3))
+        if (held) {
+          const r = held.getBoundingClientRect()
+          held.style.translate = (x - r.left - r.width / 2) * .18 + 'px ' + (y - r.top - r.height / 2) * .3 + 'px'
+        }
+        if (tile) {
+          const r = tile.getBoundingClientRect()
+          const px = (x - r.left) / r.width, py = (y - r.top) / r.height
+          tile.style.setProperty('--rx', ((.5 - py) * 12).toFixed(2) + 'deg')
+          tile.style.setProperty('--ry', ((px - .5) * 14).toFixed(2) + 'deg')
+          tile.style.setProperty('--px', px * 100 + '%')
+          tile.style.setProperty('--py', py * 100 + '%')
+        }
+      })
+    }
+    if (e.timeStamp - lastTrail > 90 && !e.target.closest?.('input, textarea, form, .paper')) {
+      lastTrail = e.timeStamp
+      const dot = make('img', 'lm-trail')
+      dot.src = Math.random() < .7 ? 'h-heart.svg' : 'h-star.svg'
+      dot.alt = ''
+      dot.style.left = x + 'px'
+      dot.style.top = y + 'px'
+      dot.onanimationend = () => dot.remove()
+      document.body.append(dot)
+    }
+  }, {passive: true})
+  document.addEventListener('pointerleave', release)
+})()
