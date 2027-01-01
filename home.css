@@ -141,4 +141,21 @@ nav.open .links{opacity:1;visibility:visible;transform:none}
 .hero{padding-top:88px}
 section[id]{scroll-margin-top:76px}
 
-.scrolling 
+@media(min-width:900px){
+nav{max-width:1080px;padding:9px 12px}
+nav .logo{margin-left:0}
+nav .links{position:static;flex-direction:row;margin:0 auto;padding:0;background:none;box-shadow:none;opacity:1;visibility:visible;transform:none}
+nav #burger{display:none}
+.hero{max-width:1120px;min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:50px;padding-top:90px;text-align:right}
+.hero .tag{grid-area:2/1;justify-self:start}
+.hero h1{grid-area:3/1;font-size:68px;line-height:1.45}
+.hero .buttons{grid-area:4/1;justify-content:flex-start;gap:16px}
+.hero .stage{grid-area:1/2/6/3;height:520px}
+section#surprises,section#how{max-width:1080px}
+.bento{grid-template-columns:repeat(3,1fr);gap:20px}
+.tile.wide{grid-column:auto}
+.tile{min-height:230px;cursor:pointer}
+.line{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border:0;margin:0}
+.line li{margin:0;padding:64px 20px 24px;text-align:center}
+.line li::before{top:14px;right:calc(50% - 19px)}
+}
