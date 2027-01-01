@@ -222,6 +222,7 @@
 ;(() => {
   const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
   const page = (location.pathname.split('/').pop() || 'home.html').replace('.html', '') || 'home'
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
   const make = (tag, cls, html) => {
     const x = document.createElement(tag)
@@ -234,7 +235,12 @@
   if (page !== 'home' && page !== 'index' && (page !== 'message' || app || own)) {
     const back = make('button', 'lm-back', svg('M9 5l7 7-7 7') + '<span>رجوع</span>')
     back.type = 'button'
-    back.onclick = () => own && history.length > 1 ? history.back() : lamsaGo('home.html')
+    back.onclick = () => {
+      back.disabled = true
+      try { sessionStorage.setItem('lamsaBack', '1') } catch {}
+      slide([{translate: '0', opacity: 1}, {translate: '-45% 0', opacity: 0}], {duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'})
+      setTimeout(() => own && history.length > 1 ? history.back() : location.href = 'home.html', calm ? 0 : 290)
+    }
     document.body.append(back)
   }
 
@@ -268,4 +274,52 @@
     await prompt.userChoice.catch(() => {})
     prompt = null
   }
+})()
+
+function slide(frames, options) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  ;[...document.body.children].filter(x => !x.matches('script, .bg, .lm-sky, .lm-bar, .lm-back, .menu, .lm-splash, .lm-tap')).forEach(x => x.animate(frames, options))
+}
+
+addEventListener('pageshow', e => {
+  let flag = false
+  try {
+    flag = !!sessionStorage.getItem('lamsaBack')
+    sessionStorage.removeItem('lamsaBack')
+  } catch {}
+  document.querySelectorAll('.lm-back').forEach(b => b.disabled = false)
+  document.getAnimations().forEach(a => a.effect?.getTiming().fill === 'forwards' && a.effect.target?.parentElement === document.body && a.cancel())
+  document.querySelector('.lm-mail')?.classList.remove('open')
+  const type = performance.getEntriesByType('navigation')[0]?.type
+  if (flag || e.persisted || type === 'back_forward') slide([{translate: '45% 0', opacity: 0, scale: .94}, {translate: '0', opacity: 1, scale: 1}], {duration: 520, easing: 'cubic-bezier(.22,1,.36,1)'})
+})
+
+;(() => {
+  const hero = document.getElementById('top')
+  if (!hero || !document.documentElement.classList.contains('app')) return
+  const hour = new Date().getHours()
+  let saved = []
+  try { saved = JSON.parse(localStorage.getItem('lamsaBox') || '[]') } catch {}
+  const moods = [['cake', 'عيد ميلاد'], ['heart', 'اشتقت لك'], ['halves', 'آسف'], ['rose', 'أحبك'], ['scratch', 'مفاجأة'], ['lantern', 'رمضان']]
+  const home = document.createElement('div')
+  home.id = 'app-home'
+  home.innerHTML = '<div class="lm-hi"><img src="icon-192.png" alt=""><div><small></small><b>لمين لمستك اليوم؟</b></div><a href="mine.html" aria-label="كتاباتي"><span></span>رسالة</a></div>' +
+    '<a class="lm-mail" href="create.html"><div class="lm-env" aria-hidden="true"><i class="back"></i><i class="paper"><img src="h-heart.svg" alt=""></i><i class="front"></i><i class="flap"></i><i class="seal"></i></div><b>رسالة تنفتح بلمسة</b><span>اضغط الظرف وابدأ</span></a>' +
+    '<div class="lm-title">وش المناسبة؟</div><div class="lm-moods">' +
+    moods.map(([id, name]) => '<a href="create.html#' + id + '"><i><img src="' + id + '.svg" alt=""></i>' + name + '</a>').join('') +
+    '</div><a class="lm-last" href="create.html"><img src="h-letter.svg" alt=""><div><small></small><b></b></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>'
+  home.querySelector('.lm-hi small').textContent = hour >= 4 && hour < 12 ? 'صباح الورد' : 'مساء الورد'
+  home.querySelector('.lm-hi a span').textContent = saved.length
+  const last = home.querySelector('.lm-last')
+  const first = saved[0]
+  last.querySelector('small').textContent = first ? 'كمّل آخر رسالة' : 'ما عندك رسائل للحين'
+  last.querySelector('b').textContent = first ? 'إلى ' + (first.data?.to || 'بدون اسم') : 'اكتب أول رسالة'
+  if (first) last.href = 'create.html#edit-' + encodeURIComponent(first.id)
+  hero.before(home)
+  const mail = home.querySelector('.lm-mail')
+  mail.addEventListener('click', e => {
+    e.preventDefault()
+    mail.classList.add('open')
+    setTimeout(() => lamsaGo(mail.href), 650)
+  })
 })()
