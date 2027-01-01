@@ -215,8 +215,8 @@ function rain() {
   if (document.querySelector('.rain')) return
   const box = el('div', '', 'rain')
   box.setAttribute('aria-hidden', 'true')
-  const shapes = ['petal', 'h-heart', 'petal', 'h-star', 'h-flower']
-  for (let i = 0; i < 14; i++) {
+  const shapes = ['petal', 'h-heart']
+  for (let i = 0; i < 8; i++) {
     const img = art(shapes[i % shapes.length], '')
     img.style.left = (i * 29 + 3) % 96 + '%'
     img.style.width = 14 + (i * 7) % 16 + 'px'

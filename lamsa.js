@@ -14,7 +14,7 @@
   const sky = make('div', 'lm-sky')
   sky.setAttribute('aria-hidden', 'true')
   for (let i = 0; i < 12; i++) {
-    const img = shape(SHAPES[i % SHAPES.length])
+    const img = shape(document.getElementById('scene') ? 'heart' : SHAPES[i % SHAPES.length])
     const time = 12 + (i * 3) % 9
     img.style.left = (i * 37 + 4) % 92 + '%'
     img.style.width = 18 + (i * 7) % 22 + 'px'
