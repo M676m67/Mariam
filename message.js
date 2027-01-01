@@ -34,7 +34,7 @@ async function start() {
   const d = await load()
   if (mine !== run) return
   clearInterval(timer)
-  document.querySelectorAll('.bird, .burst, .rain, .gate').forEach(x => x.remove())
+  document.querySelectorAll('.bird, .burst, .gate').forEach(x => x.remove())
   scrollTo(0, 0)
   const [a, b] = /^#[0-9a-f]{6}$/i.test(d.own) ? [d.own, '#fffafc'] : COLORS[d.c] || COLORS[0]
   document.body.style.setProperty('--a', a)
@@ -211,24 +211,6 @@ function album(list) {
   return wrap
 }
 
-function rain() {
-  if (document.querySelector('.rain')) return
-  const box = el('div', '', 'rain')
-  box.setAttribute('aria-hidden', 'true')
-  const shapes = ['petal', 'h-heart']
-  for (let i = 0; i < 8; i++) {
-    const img = art(shapes[i % shapes.length], '')
-    img.style.left = (i * 29 + 3) % 96 + '%'
-    img.style.width = 14 + (i * 7) % 16 + 'px'
-    img.style.setProperty('--x', ((i * 53) % 120) - 60 + 'px')
-    img.style.animationDuration = 9 + (i * 3) % 4 + 's'
-    img.style.animationDelay = 1 + i * .8 + 's'
-    img.style.animationIterationCount = 'infinite'
-    box.append(img)
-  }
-  document.body.append(box)
-}
-
 function burst() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const cv = el('canvas', '', 'burst')
@@ -298,7 +280,6 @@ function bird(key) {
 }
 
 function letter(d) {
-  rain()
   const paper = el('div', '', `paper p${Number(d.paper) || 0} f${Number(d.font) || 0}`)
   const words = d.msg.split(/(\s+)/).map(w => w.trim() ? el('span', w, 'word') : document.createTextNode(w))
   paper.append(seal(), ...words)
