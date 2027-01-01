@@ -38,6 +38,7 @@ async function start() {
   scrollTo(0, 0)
   const [a, b] = /^#[0-9a-f]{6}$/i.test(d.own) ? [d.own, '#fffafc'] : COLORS[d.c] || COLORS[0]
   document.body.style.setProperty('--a', a)
+  document.querySelector('meta[name="theme-color"]').content = a
   document.body.style.setProperty('--b', b)
   scene.replaceChildren(el('p', d.top || 'رسالة إلى'), el('div', d.to, 'to'))
   const when = d.open ? new Date(d.open).getTime() : 0
