@@ -297,24 +297,13 @@ addEventListener('pageshow', e => {
 ;(() => {
   const hero = document.getElementById('top')
   if (!hero || !document.documentElement.classList.contains('app')) return
-  const hour = new Date().getHours()
-  let saved = []
-  try { saved = JSON.parse(localStorage.getItem('lamsaBox') || '[]') } catch {}
-  const moods = [['cake', 'عيد ميلاد'], ['heart', 'اشتقت لك'], ['halves', 'آسف'], ['rose', 'أحبك'], ['scratch', 'مفاجأة'], ['lantern', 'رمضان']]
   const home = document.createElement('div')
   home.id = 'app-home'
-  home.innerHTML = '<div class="lm-hi"><img src="icon-192.png" alt=""><div><small></small><b>لمين لمستك اليوم؟</b></div><a href="mine.html" aria-label="كتاباتي"><span></span>رسالة</a></div>' +
-    '<a class="lm-mail" href="create.html"><div class="lm-env" aria-hidden="true"><i class="back"></i><i class="paper"><img src="h-heart.svg" alt=""></i><i class="front"></i><i class="flap"></i><i class="seal"></i></div><b>رسالة تنفتح بلمسة</b><span>اضغط الظرف وابدأ</span></a>' +
-    '<div class="lm-title">وش المناسبة؟</div><div class="lm-moods">' +
-    moods.map(([id, name]) => '<a href="create.html#' + id + '"><i><img src="' + id + '.svg" alt=""></i>' + name + '</a>').join('') +
-    '</div><a class="lm-last" href="create.html"><img src="h-letter.svg" alt=""><div><small></small><b></b></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>'
-  home.querySelector('.lm-hi small').textContent = hour >= 4 && hour < 12 ? 'صباح الورد' : 'مساء الورد'
-  home.querySelector('.lm-hi a span').textContent = saved.length
-  const last = home.querySelector('.lm-last')
-  const first = saved[0]
-  last.querySelector('small').textContent = first ? 'كمّل آخر رسالة' : 'ما عندك رسائل للحين'
-  last.querySelector('b').textContent = first ? 'إلى ' + (first.data?.to || 'بدون اسم') : 'اكتب أول رسالة'
-  if (first) last.href = 'create.html#edit-' + encodeURIComponent(first.id)
+  const fly = ['balloon', 'letter', 'flower', 'star', 'heart', 'letter', 'star', 'flower']
+  home.innerHTML = '<div class="lm-top"><small>لمسة</small><b>قلها بلمسة</b></div><div class="lm-stage">' +
+    fly.map((n, i) => '<img class="lm-fly f' + (i + 1) + '" src="h-' + n + '.svg" alt="">').join('') +
+    '<a class="lm-mail" href="create.html" aria-label="اكتب رسالة"><img src="h-heart.svg" alt=""></a></div>' +
+    '<a class="lm-write" href="create.html">اكتب رسالة</a><p>تنفتح عندهم كأنها هدية</p>'
   hero.before(home)
   const mail = home.querySelector('.lm-mail')
   mail.addEventListener('click', e => {
