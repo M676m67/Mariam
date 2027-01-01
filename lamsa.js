@@ -108,7 +108,7 @@
   }
 
   addEventListener('click', e => {
-    if (!e.detail || e.target.closest('input, textarea, .picker, .album.single')) return
+    if (!e.detail || e.target.closest('input, textarea, .picker, .album.single, .lm-bar')) return
     const box = make('div', 'lm-tap')
     box.setAttribute('aria-hidden', 'true')
     box.style.left = e.clientX + 'px'
@@ -138,6 +138,64 @@
     return x
   }
 
+  function drag(bar) {
+    const glass = bar.querySelector('.lm-glass')
+    const tabs = [...bar.querySelectorAll('a')]
+    tabs.forEach(a => a.draggable = false)
+    const current = tabs.find(a => a.classList.contains('on')) || tabs[0]
+    let start = null, near = current, lastX = 0
+
+    const light = tab => {
+      near = tab
+      tabs.forEach(a => a.classList.toggle('on', a === tab))
+    }
+    const rest = tab => {
+      light(tab)
+      glass.style.width = tab.offsetWidth + 'px'
+      glass.style.translate = tab.offsetLeft + 'px'
+      glass.style.scale = bar.style.translate = bar.style.scale = ''
+    }
+    const follow = e => {
+      const half = glass.offsetWidth / 2
+      const x = Math.max(half, Math.min(bar.offsetWidth - half, e.clientX - bar.getBoundingClientRect().left))
+      const speed = Math.min(Math.abs(e.clientX - lastX) / 40, .35)
+      lastX = e.clientX
+      glass.style.translate = x - half + 'px'
+      glass.style.scale = 1.08 + speed + ' ' + (1.12 - speed / 2)
+      const far = a => Math.abs(a.offsetLeft + a.offsetWidth / 2 - x)
+      light(tabs.reduce((a, b) => far(b) < far(a) ? b : a))
+    }
+    const pull = d => Math.sign(d) * Math.sqrt(Math.abs(d)) * 2.2
+    bar.addEventListener('pointerdown', e => {
+      start = {x: e.clientX, y: e.clientY}
+      lastX = e.clientX
+      bar.setPointerCapture(e.pointerId)
+      bar.classList.add('held')
+      follow(e)
+    })
+    bar.addEventListener('pointermove', e => {
+      if (!start) return
+      const dx = e.clientX - start.x, dy = e.clientY - start.y
+      bar.style.translate = pull(dx) + 'px ' + pull(dy) + 'px'
+      bar.style.scale = 1.02 + Math.min(Math.abs(dx) / 4000, .04) + ' ' + (1.04 + Math.min(Math.abs(dy) / 700, .16))
+      follow(e)
+    })
+    const end = go => {
+      if (!start) return
+      start = null
+      bar.classList.remove('held')
+      const to = go ? near : current
+      rest(to)
+      if (to !== current) lamsaGo(to.href)
+    }
+    bar.addEventListener('pointerup', () => end(true))
+    bar.addEventListener('pointercancel', () => end(false))
+    bar.addEventListener('click', e => { if (e.detail) e.preventDefault() })
+    addEventListener('resize', () => rest(current))
+    addEventListener('pageshow', () => rest(current))
+    requestAnimationFrame(() => rest(current))
+  }
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 
   if (app) {
@@ -160,10 +218,11 @@
       const tab = (to, label, d) => '<a href="' + to + '.html" class="' + (now === to ? 'on ' : '') + 'tab-' + to + '">' + icon(d) + '<span>' + label + '</span></a>'
       const bar = make('div', 'lm-bar')
       bar.setAttribute('role', 'navigation')
-      bar.innerHTML = tab('home', 'الرئيسية', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z') +
+      bar.innerHTML = '<i class="lm-glass" aria-hidden="true"></i>' + tab('home', 'الرئيسية', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z') +
         tab('create', 'رسالة', 'M12 5v14M5 12h14') +
         tab('mine', 'كتاباتي', 'M12 20C-6 9 5-1 12 7c7-8 18 2 0 13z')
       document.body.append(bar)
+      drag(bar)
     }
   }
 
@@ -232,7 +291,7 @@
   }
   const own = document.referrer.startsWith(location.origin + '/')
 
-  if (page !== 'home' && page !== 'index' && (page !== 'message' || app || own)) {
+  if (app && page !== 'home' && page !== 'index') {
     const back = make('button', 'lm-back', svg('M9 5l7 7-7 7') + '<span>رجوع</span>')
     back.type = 'button'
     back.onclick = () => {
