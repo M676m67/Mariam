@@ -1,0 +1,24 @@
+*{-webkit-tap-highlight-color:transparent!important}
+*:focus,a,button,input,img,div,select,textarea,summary,li,details{outline:none!important}
+a,button,summary,li,h1,h2,h3,img,label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lm-sky{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.lm-sky img{position:absolute;top:100%;opacity:.6;animation:lm-soar linear infinite;will-change:transform}
+@keyframes lm-soar{to{transform:translate3d(0,-120vh,0) rotate(240deg);transform:translate3d(0,-120lvh,0) rotate(240deg)}}
+.lm-tap{position:fixed;width:0;height:0;z-index:20;pointer-events:none}
+.lm-tap>*{position:absolute;left:0;top:0}
+.lm-ring{width:56px;height:56px;margin:-28px;border-radius:50%;border:2px solid #f0648f;animation:lm-ring .7s ease-out forwards}
+.lm-tap img{width:20px;height:20px;margin:-10px;animation:lm-out .9s cubic-bezier(.2,.8,.4,1) forwards}
+.lm-tap b{font:700 22px 'Aref Ruqaa',serif;color:#7c4dff;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 6px #fff;animation:lm-word 1s ease-out forwards}
+@keyframes lm-ring{from{transform:scale(.2)}to{transform:scale(1.8);opacity:0}}
+@keyframes lm-out{from{transform:scale(.2)}to{transform:translate(var(--x),var(--y)) rotate(160deg);opacity:0}}
+@keyframes lm-word{from{transform:translate(-50%,-50%) scale(.4);opacity:0}30%{opacity:1}to{transform:translate(-50%,-220%) scale(1);opacity:0}}
+.menu{z-index:30}
+.pop{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s ease,visibility .5s!important}
+.links{transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s ease,visibility .55s!important}
+section[data-page]:not([hidden]){animation:lm-page .6s cubic-bezier(.22,1,.36,1)}
+@keyframes lm-page{from{opacity:0;transform:translateY(22px)}}
+summary{cursor:pointer}
+body{animation:lm-enter .4s ease;transition:opacity .28s ease}
+body.lm-leave{opacity:0}
+@keyframes lm-enter{from{opacity:0}}
+.paper,.to,.last{unicode-bidi:plaintext}

@@ -7,24 +7,26 @@
 <meta name="claude:search" content="موقع عربي لصنع رسائل تفاعلية تنفتح بلمسة، بواجهة فاتحة متحركة وشريط تنقل. تختار المفاجأة، تكتب رسالتك، وتعاينها.">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="lamsa.css">
 </head>
 <body>
+<div class="bg"></div>
 <nav id="nav">
 <a class="logo" href="#top">لمسة</a>
-<div class="links" id="links"><a href="#top" class="on">الرئيسية</a><a href="#surprises">المفاجآت</a><a href="#how">كيف تشتغل</a><a href="#faq">أسئلة</a></div>
+<div class="links" id="links"><a href="#top" class="on">الرئيسية</a><a href="#surprises">المفاجآت</a><a href="#how">كيف تشتغل</a><a href="#faq">أسئلة</a><a href="mine.html">كتاباتي</a></div>
 <a class="go" href="create.html">اكتب</a>
-<button id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
+<button type="button" id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
 </nav>
 <section id="top" class="hero">
-<p class="tag"><img class="ico" src="star.svg" alt=""> مجانًا وبدون تسجيل</p>
+<p class="tag">لمسة تلمس القلب</p>
 <h1>لا ترسلها نص..<br>خلّها <em id="word">مفاجأة</em></h1>
 <div class="stage">
-<span class="orb o1"><img class="ico" src="balloon.svg" alt=""></span><span class="orb o2"><img class="ico" src="letter.svg" alt=""></span><span class="orb o3"><img class="ico" src="flower.svg" alt=""></span><span class="orb o4"><img class="ico" src="star.svg" alt=""></span>
+<span class="orb o1"><img class="ico" src="h-balloon.svg" alt=""></span><span class="orb o2"><img class="ico" src="h-letter.svg" alt=""></span><span class="orb o3"><img class="ico" src="h-flower.svg" alt=""></span><span class="orb o4"><img class="ico" src="h-star.svg" alt=""></span>
 <div class="phone" id="phone"><div class="screen"><small>رسالة إلى</small><strong id="pName">سارة</strong><img class="emoji" id="pIcon" src="cake.svg" alt=""><span class="bubble" id="pText">طفّي الشمع</span></div></div>
 </div>
 <div class="buttons"><a class="main" href="create.html">سوّ رسالتك</a><a class="soft" href="#surprises">شوف المفاجآت</a></div>
 </section>
-<div class="ribbons" aria-hidden="true"><div class="ribbon a"><div><span><img class="ico" src="cake.svg" alt="">عيد ميلاد</span><span><img class="ico" src="letter.svg" alt="">اشتقت لك</span><span><img class="ico" src="star.svg" alt="">مبروك التخرج</span><span><img class="ico" src="flower.svg" alt="">آسف</span><span><img class="ico" src="rose.svg" alt="">شكرًا</span><span><img class="ico" src="heart.svg" alt="">أحبك</span><span><img class="ico" src="cake.svg" alt="">عيد ميلاد</span><span><img class="ico" src="letter.svg" alt="">اشتقت لك</span><span><img class="ico" src="star.svg" alt="">مبروك التخرج</span><span><img class="ico" src="flower.svg" alt="">آسف</span><span><img class="ico" src="rose.svg" alt="">شكرًا</span><span><img class="ico" src="heart.svg" alt="">أحبك</span><span><img class="ico" src="cake.svg" alt="">عيد ميلاد</span><span><img class="ico" src="letter.svg" alt="">اشتقت لك</span><span><img class="ico" src="star.svg" alt="">مبروك التخرج</span><span><img class="ico" src="flower.svg" alt="">آسف</span><span><img class="ico" src="rose.svg" alt="">شكرًا</span><span><img class="ico" src="heart.svg" alt="">أحبك</span><span><img class="ico" src="cake.svg" alt="">عيد ميلاد</span><span><img class="ico" src="letter.svg" alt="">اشتقت لك</span><span><img class="ico" src="star.svg" alt="">مبروك التخرج</span><span><img class="ico" src="flower.svg" alt="">آسف</span><span><img class="ico" src="rose.svg" alt="">شكرًا</span><span><img class="ico" src="heart.svg" alt="">أحبك</span></div></div></div>
+<div class="ribbons" aria-hidden="true"><div class="ribbon a"><div><span>عيد ميلاد</span><span>اشتقت لك</span><span>مبروك التخرج</span><span>آسف</span><span>شكرًا</span><span>أحبك</span><span>عيد ميلاد</span><span>اشتقت لك</span><span>مبروك التخرج</span><span>آسف</span><span>شكرًا</span><span>أحبك</span><span>عيد ميلاد</span><span>اشتقت لك</span><span>مبروك التخرج</span><span>آسف</span><span>شكرًا</span><span>أحبك</span><span>عيد ميلاد</span><span>اشتقت لك</span><span>مبروك التخرج</span><span>آسف</span><span>شكرًا</span><span>أحبك</span></div></div></div>
 <section id="surprises"><h2>المفاجآت</h2><div class="bento" id="bento"></div></section>
 <section id="how"><h2>كيف تشتغل</h2>
 <ol class="line"><li><b>اختار المفاجأة</b>شمع، قلب، وردة وغيرها</li><li><b>اكتب كلامك</b>ولوّنها على ذوقك</li><li><b>أرسل الرابط</b>وتنفتح عندهم بلمسة</li></ol></section>
@@ -32,7 +34,8 @@
 <details><summary>هل هي مجانية؟</summary><p>إيه، وما تحتاج تسجيل.</p></details>
 <details><summary>وين تنحفظ الرسالة؟</summary><p>داخل الرابط نفسه، فأي أحد معه الرابط يقدر يقرأها.</p></details>
 <details><summary>أقدر أحدد وقت الفتح؟</summary><p>إيه، من خانة «تنفتح بوقتها» وأنت تزيّنها.</p></details></section>
-<footer><h2>جاهز تفرّح أحد؟</h2><a class="main" href="create.html">ابدأ الحين</a><p>لمسة <img class="ico" src="heart.svg" alt=""></p></footer>
+<footer><h2>جاهز تفرّح أحد؟</h2><a class="main" href="create.html">ابدأ الحين</a><p>لمسة </p></footer>
+<script src="lamsa.js"></script>
 <script src="home.js"></script>
 </body>
 </html>
