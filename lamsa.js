@@ -329,6 +329,26 @@
   const after = document.querySelector('.ribbons') || hero
   after.after(card)
 
+  const panel = card.querySelector('.lm-box')
+  new IntersectionObserver(([x]) => {
+    if (x.intersectionRatio >= .15) panel.classList.add('in')
+    else if (!x.isIntersecting) panel.classList.remove('in')
+  }, {threshold: [0, .15]}).observe(card)
+  let waiting = false
+  const move = () => {
+    waiting = false
+    const r = card.getBoundingClientRect()
+    const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight))
+    panel.style.setProperty('--p', p.toFixed(3))
+    panel.style.setProperty('--a', Math.max(0, Math.abs(p) - .25).toFixed(3))
+  }
+  addEventListener('scroll', () => {
+    if (waiting) return
+    waiting = true
+    requestAnimationFrame(move)
+  }, {passive: true})
+  move()
+
   let prompt = null
   const button = card.querySelector('.lm-get')
   const steps = card.querySelector('ol')
