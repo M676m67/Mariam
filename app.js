@@ -48,6 +48,9 @@
       bar.classList.remove('held')
       const to = go ? near : current
       rest(to)
+      bar.classList.add('say')
+      clearTimeout(bar.say)
+      bar.say = setTimeout(() => bar.classList.remove('say'), 900)
       if (to !== current) {
         current = to
         navigator.vibrate?.(12)
@@ -101,26 +104,25 @@
       setTimeout(() => splash.remove(), 900)
     }, Math.max(0, 1700 - (performance.now() - born)))
   }
+  const bloom = (from, closing) => {
+    const dot = document.createElement('div')
+    dot.className = 'lm-bloom'
+    dot.style.left = from.x + 'px'
+    dot.style.top = from.y + 'px'
+    dot.innerHTML = '<img src="h-heart.svg" alt="">'
+    const full = Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y)) / 40 + .5
+    document.body.append(dot)
+    dot.full = full
+    dot.ready = closing
+      ? dot.animate([{transform: 'scale(' + full + ')', opacity: 0}, {transform: 'scale(' + full + ')', opacity: 1}], {duration: 180, fill: 'forwards'}).finished
+      : dot.animate([{transform: 'scale(.6)'}, {transform: 'scale(' + full + ')'}], {duration: 460, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'forwards'}).finished
+    return dot
+  }
   const swap = (old, next, back, from) => {
     if (calm) return old.remove()
     const done = run => run.onfinish = () => {
       old.remove()
       next.getAnimations().forEach(a => a.cancel())
-    }
-    if (from && !back) {
-      next.style.zIndex = 2
-      const run = next.animate({clipPath: [circle(from, '30px'), circle(from, '150%')]}, {duration: 720, easing: 'cubic-bezier(.65,0,.25,1)'})
-      run.onfinish = () => {
-        next.style.zIndex = ''
-        old.remove()
-      }
-      return
-    }
-    if (from) {
-      old.style.zIndex = 2
-      next.animate([{scale: 1.08}, {scale: 1}], {duration: 650, easing: soft})
-      done(old.animate([{clipPath: circle(from, '150%'), opacity: 1}, {opacity: 1, offset: .8}, {clipPath: circle(from, '0px'), opacity: 0}], {duration: 650, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards'}))
-      return
     }
     const ease = {duration: 560, easing: soft, fill: 'both'}
     next.animate([{opacity: 0, translate: back ? '30% 0' : '0 40px', scale: .96}, {opacity: 1, translate: '0 0', scale: 1}], ease)
@@ -128,6 +130,8 @@
   }
   const show = (url, back, from) => {
     pending?.remove()
+    document.querySelectorAll('.lm-bloom').forEach(x => x.remove())
+    const dot = from && !calm && frame ? bloom(from, back) : null
     const next = pending = document.createElement('iframe')
     next.title = 'لمسة'
     next.allow = 'clipboard-write'
@@ -135,16 +139,26 @@
     const name = url.split('.')[0]
     bar.classList.toggle('away', name === 'message')
     select(name)
-    next.onload = () => {
+    next.onload = async () => {
+      if (dot) await dot.ready
       if (pending !== next) return
       pending = null
       const old = frame
       frame = next
       next.classList.add('on')
       reveal()
-      if (old) swap(old, next, back, from)
+      if (!dot) {
+        if (old) swap(old, next, back)
+        return
+      }
+      old.remove()
+      const end = back
+        ? dot.animate([{transform: 'scale(' + dot.full + ')', opacity: 1}, {transform: 'scale(.2)', opacity: 0}], {duration: 480, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'forwards'})
+        : dot.animate([{opacity: 1}, {opacity: 0}], {duration: 320, fill: 'forwards'})
+      end.onfinish = () => dot.remove()
     }
-    stage.append(next)
+    if (dot && back) dot.ready.then(() => pending === next && stage.append(next))
+    else stage.append(next)
   }
 
   let state

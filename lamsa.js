@@ -370,7 +370,7 @@ addEventListener('pageshow', e => {
     navigator.vibrate?.(18)
     const r = mail.getBoundingClientRect()
     window.lamsaFrom = {x: r.left + r.width / 2, y: r.top + r.height / 2}
-    setTimeout(() => lamsaGo(mail.href), 280)
+    setTimeout(() => lamsaGo(mail.href), 120)
   })
 })()
 
@@ -482,4 +482,28 @@ addEventListener('pageshow', e => {
     const text = await link
     return {text, copied, short: text !== long}
   }
+})()
+
+;(() => {
+  if (!window.lamsaInner) return
+  const heart = document.createElement('img')
+  heart.src = 'h-heart.svg'
+  heart.alt = ''
+  heart.className = 'lm-thumb'
+  document.body.append(heart)
+  let hide, queued = false
+  addEventListener('scroll', () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(() => {
+      queued = false
+      const room = document.documentElement.scrollHeight - innerHeight
+      if (room < 40) return
+      const k = Math.max(0, Math.min(1, scrollY / room))
+      heart.style.transform = 'translate3d(0,' + k * (innerHeight - 220) + 'px,0) rotate(' + (k * 40 - 20) + 'deg)'
+      heart.classList.add('show')
+      clearTimeout(hide)
+      hide = setTimeout(() => heart.classList.remove('show'), 700)
+    })
+  }, {passive: true})
 })()
