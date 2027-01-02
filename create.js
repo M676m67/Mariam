@@ -28,6 +28,11 @@ if (old) {
   paper = old.data.paper || 0
 }
 if (OPENERS[hash]) t = hash
+try {
+  const text = sessionStorage.getItem('lamsaText')
+  sessionStorage.removeItem('lamsaText')
+  if (text && !old) f.elements.msg.value = text
+} catch {}
 
 function persist() {
   const data = read()

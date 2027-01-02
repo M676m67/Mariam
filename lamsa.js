@@ -25,8 +25,21 @@
   document.body.prepend(sky)
 
   let leaving
+  window.lamsaSmooth = 'onpagereveal' in window && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)
+  addEventListener('pagereveal', e => {
+    if (!e.viewTransition || window.navigation?.activation?.navigationType !== 'traverse') return
+    document.documentElement.classList.add('vt-back')
+    e.viewTransition.finished.finally(() => document.documentElement.classList.remove('vt-back'))
+  })
+
   window.lamsaGo = url => {
     clearTimeout(leaving)
+    if (window.lamsaSmooth) {
+      const same = new URL(url, location.href).href.split('#')[0] === location.href.split('#')[0]
+      location.href = url
+      if (same) location.reload()
+      return
+    }
     document.body.classList.add('lm-leave')
     leaving = setTimeout(() => {
       const same = new URL(url, location.href).href.split('#')[0] === location.href.split('#')[0]
@@ -153,7 +166,7 @@
       light(tab)
       glass.style.width = tab.offsetWidth + 'px'
       glass.style.translate = tab.offsetLeft + 'px'
-      glass.style.scale = bar.style.translate = bar.style.scale = ''
+      glass.style.scale = ''
     }
     const follow = e => {
       const half = glass.offsetWidth / 2
@@ -165,9 +178,8 @@
       const far = a => Math.abs(a.offsetLeft + a.offsetWidth / 2 - x)
       light(tabs.reduce((a, b) => far(b) < far(a) ? b : a))
     }
-    const pull = d => Math.sign(d) * Math.sqrt(Math.abs(d)) * 2.2
     bar.addEventListener('pointerdown', e => {
-      start = {x: e.clientX, y: e.clientY}
+      start = true
       lastX = e.clientX
       bar.setPointerCapture(e.pointerId)
       bar.classList.add('held')
@@ -175,9 +187,6 @@
     })
     bar.addEventListener('pointermove', e => {
       if (!start) return
-      const dx = e.clientX - start.x, dy = e.clientY - start.y
-      bar.style.translate = pull(dx) + 'px ' + pull(dy) + 'px'
-      bar.style.scale = 1.02 + Math.min(Math.abs(dx) / 4000, .04) + ' ' + (1.04 + Math.min(Math.abs(dy) / 700, .16))
       follow(e)
     })
     const end = go => {
@@ -186,14 +195,17 @@
       bar.classList.remove('held')
       const to = go ? near : current
       rest(to)
-      if (to !== current) lamsaGo(to.href)
+      if (to !== current) setTimeout(() => lamsaGo(to.href), 180)
     }
     bar.addEventListener('pointerup', () => end(true))
     bar.addEventListener('pointercancel', () => end(false))
     bar.addEventListener('click', e => { if (e.detail) e.preventDefault() })
     addEventListener('resize', () => rest(current))
     addEventListener('pageshow', () => rest(current))
-    requestAnimationFrame(() => rest(current))
+    glass.style.transition = 'none'
+    rest(current)
+    glass.offsetWidth
+    glass.style.transition = ''
   }
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
@@ -296,6 +308,7 @@
     back.type = 'button'
     back.onclick = () => {
       back.disabled = true
+      if (lamsaSmooth) return void (own && history.length > 1 ? history.back() : lamsaGo('home.html'))
       try { sessionStorage.setItem('lamsaBack', '1') } catch {}
       slide([{translate: '0', opacity: 1}, {translate: '-45% 0', opacity: 0}], {duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'})
       setTimeout(() => own && history.length > 1 ? history.back() : location.href = 'home.html', calm ? 0 : 290)
@@ -350,7 +363,7 @@ addEventListener('pageshow', e => {
   document.getAnimations().forEach(a => a.effect?.getTiming().fill === 'forwards' && a.effect.target?.parentElement === document.body && a.cancel())
   document.querySelector('.lm-mail')?.classList.remove('open')
   const type = performance.getEntriesByType('navigation')[0]?.type
-  if (flag || e.persisted || type === 'back_forward') slide([{translate: '45% 0', opacity: 0, scale: .94}, {translate: '0', opacity: 1, scale: 1}], {duration: 520, easing: 'cubic-bezier(.22,1,.36,1)'})
+  if (!window.lamsaSmooth && (flag || e.persisted || type === 'back_forward')) slide([{translate: '45% 0', opacity: 0, scale: .94}, {translate: '0', opacity: 1, scale: 1}], {duration: 520, easing: 'cubic-bezier(.22,1,.36,1)'})
 })
 
 ;(() => {
@@ -359,10 +372,41 @@ addEventListener('pageshow', e => {
   const home = document.createElement('div')
   home.id = 'app-home'
   const fly = ['balloon', 'letter', 'flower', 'star', 'heart', 'letter', 'star', 'flower']
-  home.innerHTML = '<div class="lm-top"><small>لمسة</small><b>قلها بلمسة</b></div><div class="lm-stage">' +
+  const make = (list, fn) => list.map(fn).join('')
+  const head = (title, text) => '<h3>' + title + '</h3><p class="lm-sub">' + text + '</p>'
+  const kinds = [['cake', 'شمع الميلاد', 'يطفّي الشمع وتنفتح له رسالتك', '#ffd6e2'], ['heart', 'نبض القلب', 'يلمس القلب ويحس بكلامك', '#ffe0dc'], ['halves', 'نصّين قلب', 'يجمع النصين وترجعون واحد', '#e6dbff'], ['rose', 'وردة البتلات', 'ينتف الوردة بتلة بتلة لين توصل', '#ffe6c7'], ['scratch', 'اكشط واعرف', 'يكشط بإصبعه ويطلع المستخبي', '#d8f5e6'], ['lantern', 'الفانوس', 'ينوّر الفانوس لرمضان والمناسبات', '#fff1b8']]
+  const texts = ['كل يوم معك أحلى من اللي قبله', 'كل عام وأنت بخير، الله يحقق لك كل اللي تتمناه', 'اشتقت لك أكثر مما تتخيل', 'شكرًا لأنك موجود في حياتي', 'أنا آسف، وغلاتك عندي أكبر من أي زعل']
+  home.innerHTML = '<div class="lm-first"><div class="lm-top"><small>لمسة</small><b>قلها بلمسة</b></div><div class="lm-stage">' +
     fly.map((n, i) => '<img class="lm-fly f' + (i + 1) + '" src="h-' + n + '.svg" alt="">').join('') +
     '<a class="lm-mail" href="create.html" aria-label="اكتب رسالة"><img src="h-heart.svg" alt=""></a></div>' +
-    '<a class="lm-write" href="create.html">اكتب رسالة</a><p>تنفتح عندهم كأنها هدية</p>'
+    '<a class="lm-write" href="create.html">اكتب رسالة</a><p>تنفتح عندهم كأنها هدية</p><i class="lm-down" aria-hidden="true"></i></div>' +
+    '<div class="lm-sec">' + head('رسالة ما تنقرأ وبس', 'في لمسة تكتب كلامك، وتختار طريقة فتحه، وترسله رابط. اللي يستلمه يتفاعل معه بإصبعه قبل ما يقرأه، فتصير الرسالة لحظة يتذكرها.') + '</div>' +
+    '<div class="lm-sec">' + head('اختار المفاجأة', 'كل وحدة لها طريقة فتح خاصة') +
+    make(kinds, ([id, name, text, c]) => '<a class="lm-row" href="create.html#' + id + '"><i style="--c:' + c + '"><img src="' + id + '.svg" alt=""></i><div><b>' + name + '</b><small>' + text + '</small></div></a>') + '</div>' +
+    '<div class="lm-sec">' + head('كيف تشتغل', 'ثلاث خطوات وخلصت') + '<ol class="lm-steps"><li><b>اختار المفاجأة</b><small>شمع، قلب، وردة وغيرها</small></li><li><b>اكتب ولوّن</b><small>كلامك بالخط واللون اللي تحبه</small></li><li><b>أرسل الرابط</b><small>بالواتساب أو أي مكان</small></li></ol></div>' +
+    '<div class="lm-sec">' + head('كلام جاهز', 'اضغط على أي جملة وتنكتب لك') +
+    make(texts, text => '<a class="lm-quote" href="create.html">' + text + '</a>') + '</div>' +
+    '<div class="lm-sec">' + head('ليش لمسة؟', 'بسيطة وخفيفة') + '<div class="lm-why"><div><b>بدون تسجيل</b><small>افتح واكتب على طول</small></div><div><b>تحفظ كتاباتك</b><small>ترجع لها وتعدّلها</small></div><div><b>صور تذكارية</b><small>تظهر في رسالتك على جهازك</small></div><div><b>بدون نت</b><small>التطبيق يفتح حتى لو انقطع</small></div></div></div>' +
+    '<div class="lm-sec">' + head('رسائلك', 'كمّل من وين ما وقفت') + '<a class="lm-row lm-last" href="create.html"><i style="--c:#ffe3ec"><img src="h-letter.svg" alt=""></i><div><b></b><small></small></div></a></div>' +
+    '<div class="lm-sec">' + head('أسئلة', 'أكثر شي ينسأل') + '<details><summary>هل هي مجانية؟</summary><p>إيه، وما تحتاج تسجيل.</p></details><details><summary>وين تنحفظ الرسالة؟</summary><p>داخل الرابط نفسه، فأي أحد معه الرابط يقدر يقرأها.</p></details><details><summary>الصور تروح مع الرابط؟</summary><p>لا، الصور تبقى على جهازك.</p></details></div>' +
+    '<div class="lm-sec lm-end">' + head('جاهز تفرّح أحد؟', 'كلمة حلوة منك تفرق') + '<a class="lm-write" href="create.html">ابدأ الحين</a></div>'
+
+  let saved = []
+  try { saved = JSON.parse(localStorage.getItem('lamsaBox') || '[]') } catch {}
+  const first = saved[0]
+  const last = home.querySelector('.lm-last')
+  last.querySelector('b').textContent = first ? 'إلى ' + (first.data?.to || 'بدون اسم') : 'ما عندك رسائل للحين'
+  last.querySelector('small').textContent = first ? 'عندك ' + saved.length + ' في كتاباتي' : 'اكتب أول رسالة'
+  if (first) last.href = 'create.html#edit-' + encodeURIComponent(first.id)
+  home.querySelectorAll('.lm-quote').forEach(a => a.addEventListener('click', () => {
+    try { sessionStorage.setItem('lamsaText', a.textContent) } catch {}
+  }))
+  const seen = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return
+    x.target.classList.add('seen')
+    seen.unobserve(x.target)
+  }), {threshold: .15})
+  home.querySelectorAll('.lm-sec>*').forEach(x => seen.observe(x))
   hero.before(home)
   const mail = home.querySelector('.lm-mail')
   mail.addEventListener('click', e => {
