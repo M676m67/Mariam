@@ -11,8 +11,43 @@
     tabs.forEach(a => a.draggable = false)
     let current = tabs[0], start = null, near = current, lastX = 0
 
+    const peek = document.createElement('div')
+    peek.className = 'lm-peek'
+    peek.setAttribute('aria-hidden', 'true')
+    peek.innerHTML = '<div><i></i><i></i><span></span>' + ['heart', 'star', 'heart', 'flower', 'heart', 'star'].map((n, i) => '<img style="--i:' + i + '" src="h-' + n + '.svg" alt="">').join('') + '</div><b></b><small>ارفع إصبعك تفتح</small>'
+    document.body.append(peek)
+    const face = peek.querySelector('span')
+    let timer
+    const paintPeek = () => {
+      face.replaceChildren(near.querySelector('svg').cloneNode(true))
+      peek.querySelector('b').textContent = near.textContent
+      face.animate([{scale: .4, rotate: '-25deg', opacity: 0}, {scale: 1, rotate: '0deg', opacity: 1}], {duration: 420, easing: 'cubic-bezier(.3,1.7,.4,1)'})
+    }
+    const openPeek = () => {
+      if (!start || peek.classList.contains('show')) return
+      clearTimeout(timer)
+      paintPeek()
+      peek.classList.add('show')
+    }
+    const burst = () => {
+      const box = document.createElement('div')
+      box.className = 'lm-boom'
+      box.setAttribute('aria-hidden', 'true')
+      box.innerHTML = '<b>لمسة</b>' + Array.from({length: 14}, (_, i) => {
+        const a = i / 14 * Math.PI * 2, r = i % 2 ? 170 : 115
+        return '<img style="--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r) + 'px" src="h-' + (i % 3 ? 'heart' : 'star') + '.svg" alt="">'
+      }).join('')
+      document.body.append(box)
+      setTimeout(() => box.remove(), 1200)
+    }
+
     const light = tab => {
+      const changed = tab !== near
       near = tab
+      if (changed && peek.classList.contains('show')) {
+        paintPeek()
+        navigator.vibrate?.(8)
+      }
       tabs.forEach(a => a.classList.toggle('on', a === tab))
     }
     const rest = tab => {
@@ -32,7 +67,8 @@
       light(tabs.reduce((a, b) => far(b) < far(a) ? b : a))
     }
     bar.addEventListener('pointerdown', e => {
-      start = true
+      start = {x: e.clientX, y: e.clientY}
+      timer = setTimeout(openPeek, 220)
       lastX = e.clientX
       bar.setPointerCapture(e.pointerId)
       bar.classList.add('held')
@@ -41,10 +77,14 @@
     bar.addEventListener('pointermove', e => {
       if (!start) return
       follow(e)
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12) openPeek()
     })
     const end = go => {
       if (!start) return
       start = null
+      clearTimeout(timer)
+      const peeked = peek.classList.contains('show')
+      peek.classList.remove('show')
       bar.classList.remove('held')
       const to = go ? near : current
       rest(to)
@@ -54,7 +94,9 @@
       if (to !== current) {
         current = to
         navigator.vibrate?.(12)
-        lamsaGo(to.href)
+        if (!peeked) return void lamsaGo(to.href)
+        burst()
+        lamsaGo(to.href, {x: innerWidth / 2, y: innerHeight * .42})
       }
     }
     bar.addEventListener('pointerup', () => end(true))
