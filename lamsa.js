@@ -1,4 +1,14 @@
-(() => {
+;(() => {
+  let inner = false
+  try { inner = parent !== window && !!parent.lamsaShell } catch {}
+  window.lamsaInner = inner
+  window.lamsaApp = inner || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  if (!lamsaApp || inner || parent !== window) return
+  try { sessionStorage.setItem('lamsaStart', (location.pathname.split('/').pop() || 'home.html') + location.hash) } catch {}
+  location.replace('app.html')
+})()
+
+;(() => {
   const SHAPES = ['heart', 'star', 'flower', 'letter', 'balloon']
   const make = (tag, cls) => {
     const x = document.createElement(tag)
@@ -25,21 +35,9 @@
   document.body.prepend(sky)
 
   let leaving
-  window.lamsaSmooth = 'onpagereveal' in window && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)
-  addEventListener('pagereveal', e => {
-    if (!e.viewTransition || window.navigation?.activation?.navigationType !== 'traverse') return
-    document.documentElement.classList.add('vt-back')
-    e.viewTransition.finished.finally(() => document.documentElement.classList.remove('vt-back'))
-  })
-
   window.lamsaGo = url => {
+    if (window.lamsaInner) return void parent.lamsaGo(new URL(url, location.href).href)
     clearTimeout(leaving)
-    if (window.lamsaSmooth) {
-      const same = new URL(url, location.href).href.split('#')[0] === location.href.split('#')[0]
-      location.href = url
-      if (same) location.reload()
-      return
-    }
     document.body.classList.add('lm-leave')
     leaving = setTimeout(() => {
       const same = new URL(url, location.href).href.split('#')[0] === location.href.split('#')[0]
@@ -142,7 +140,7 @@
 })()
 
 ;(() => {
-  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  const app = window.lamsaApp
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const page = (location.pathname.split('/').pop() || 'home.html').replace('.html', '') || 'home'
   const make = (tag, cls) => {
@@ -151,91 +149,10 @@
     return x
   }
 
-  function drag(bar) {
-    const glass = bar.querySelector('.lm-glass')
-    const tabs = [...bar.querySelectorAll('a')]
-    tabs.forEach(a => a.draggable = false)
-    const current = tabs.find(a => a.classList.contains('on')) || tabs[0]
-    let start = null, near = current, lastX = 0
-
-    const light = tab => {
-      near = tab
-      tabs.forEach(a => a.classList.toggle('on', a === tab))
-    }
-    const rest = tab => {
-      light(tab)
-      glass.style.width = tab.offsetWidth + 'px'
-      glass.style.translate = tab.offsetLeft + 'px'
-      glass.style.scale = ''
-    }
-    const follow = e => {
-      const half = glass.offsetWidth / 2
-      const x = Math.max(half, Math.min(bar.offsetWidth - half, e.clientX - bar.getBoundingClientRect().left))
-      const speed = Math.min(Math.abs(e.clientX - lastX) / 40, .35)
-      lastX = e.clientX
-      glass.style.translate = x - half + 'px'
-      glass.style.scale = 1.08 + speed + ' ' + (1.12 - speed / 2)
-      const far = a => Math.abs(a.offsetLeft + a.offsetWidth / 2 - x)
-      light(tabs.reduce((a, b) => far(b) < far(a) ? b : a))
-    }
-    bar.addEventListener('pointerdown', e => {
-      start = true
-      lastX = e.clientX
-      bar.setPointerCapture(e.pointerId)
-      bar.classList.add('held')
-      follow(e)
-    })
-    bar.addEventListener('pointermove', e => {
-      if (!start) return
-      follow(e)
-    })
-    const end = go => {
-      if (!start) return
-      start = null
-      bar.classList.remove('held')
-      const to = go ? near : current
-      rest(to)
-      if (to !== current) setTimeout(() => lamsaGo(to.href), 180)
-    }
-    bar.addEventListener('pointerup', () => end(true))
-    bar.addEventListener('pointercancel', () => end(false))
-    bar.addEventListener('click', e => { if (e.detail) e.preventDefault() })
-    addEventListener('resize', () => rest(current))
-    addEventListener('pageshow', () => rest(current))
-    glass.style.transition = 'none'
-    rest(current)
-    glass.offsetWidth
-    glass.style.transition = ''
-  }
-
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 
   if (app) {
     document.documentElement.classList.add('app', 'app-' + (page === 'index' ? 'home' : page))
-    let seen = false
-    try {
-      seen = !!sessionStorage.getItem('lamsaSplash')
-      sessionStorage.setItem('lamsaSplash', '1')
-    } catch {}
-    if (!seen) {
-      const splash = make('div', 'lm-splash')
-      splash.innerHTML = '<img src="icon-512.png" alt=""><b>لمسة</b><i></i>'
-      document.body.append(splash)
-      setTimeout(() => splash.classList.add('go'), 1300)
-      setTimeout(() => splash.remove(), 2000)
-    }
-    if (page !== 'message') {
-      const now = page === 'index' ? 'home' : page
-      const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
-      const tab = (to, label, d) => '<a href="' + to + '.html" class="' + (now === to ? 'on ' : '') + 'tab-' + to + '">' + icon(d) + '<span>' + label + '</span></a>'
-      const bar = make('div', 'lm-bar')
-      bar.setAttribute('role', 'navigation')
-      bar.innerHTML = '<i class="lm-glass" aria-hidden="true"></i>' + tab('home', 'الرئيسية', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z') +
-        tab('create', 'رسالة', 'M12 5v14M5 12h14') +
-        tab('mine', 'كتاباتي', 'M12 20C-6 9 5-1 12 7c7-8 18 2 0 13z')
-      document.body.append(bar)
-      drag(bar)
-    }
   }
 
   if (still || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches) return
@@ -291,7 +208,7 @@
 })()
 
 ;(() => {
-  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  const app = window.lamsaApp
   const page = (location.pathname.split('/').pop() || 'home.html').replace('.html', '') || 'home'
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
@@ -308,7 +225,7 @@
     back.type = 'button'
     back.onclick = () => {
       back.disabled = true
-      if (lamsaSmooth) return void (own && history.length > 1 ? history.back() : lamsaGo('home.html'))
+      if (window.lamsaInner) return void parent.lamsaBack()
       try { sessionStorage.setItem('lamsaBack', '1') } catch {}
       slide([{translate: '0', opacity: 1}, {translate: '-45% 0', opacity: 0}], {duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'})
       setTimeout(() => own && history.length > 1 ? history.back() : location.href = 'home.html', calm ? 0 : 290)
@@ -383,7 +300,7 @@ addEventListener('pageshow', e => {
   document.getAnimations().forEach(a => a.effect?.getTiming().fill === 'forwards' && a.effect.target?.parentElement === document.body && a.cancel())
   document.querySelector('.lm-mail')?.classList.remove('open')
   const type = performance.getEntriesByType('navigation')[0]?.type
-  if (!window.lamsaSmooth && (flag || e.persisted || type === 'back_forward')) slide([{translate: '45% 0', opacity: 0, scale: .94}, {translate: '0', opacity: 1, scale: 1}], {duration: 520, easing: 'cubic-bezier(.22,1,.36,1)'})
+  if ((flag || e.persisted || type === 'back_forward')) slide([{translate: '45% 0', opacity: 0, scale: .94}, {translate: '0', opacity: 1, scale: 1}], {duration: 520, easing: 'cubic-bezier(.22,1,.36,1)'})
 })
 
 ;(() => {

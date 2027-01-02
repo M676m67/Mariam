@@ -4,7 +4,7 @@
   "short_name": "لمسة",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "home.html",
+  "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#ffd3e4",
