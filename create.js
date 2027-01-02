@@ -179,15 +179,18 @@ $('copy').onclick = async () => {
     return
   }
   persist()
-  $('link').value = url()
+  $('copy').disabled = true
+  $('status').textContent = 'أقصّر الرابط...'
+  const {text, copied, short} = await lamsaCopy(url())
+  $('copy').disabled = false
+  $('link').value = text
   $('link').hidden = false
-  try {
-    await navigator.clipboard.writeText($('link').value)
-    $('status').textContent = photos.length ? 'تم النسخ. تنبيه: الصور ما تنتقل مع الرابط' : 'تم النسخ'
-  } catch {
+  if (!copied) {
     $('link').select()
     $('status').textContent = 'انسخ الرابط من الخانة'
+    return
   }
+  $('status').textContent = (short ? 'تم نسخ الرابط القصير' : 'ما قدرت أقصّره، نسخت الرابط الطويل') + (photos.length ? '. تنبيه: الصور ما تنتقل مع الرابط' : '')
 }
 update(false)
 

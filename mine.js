@@ -32,12 +32,11 @@ function draw() {
     const acts = el('div', '', 'acts')
     const copy = el('button', 'انسخ الرابط')
     copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(new URL(url, location.href).href)
-        copy.textContent = 'تم النسخ'
-      } catch {
-        copy.textContent = 'افتحها وانسخ من فوق'
-      }
+      copy.disabled = true
+      copy.textContent = 'أقصّر...'
+      const {copied, short} = await lamsaCopy(new URL(url, location.href).href)
+      copy.disabled = false
+      copy.textContent = !copied ? 'افتحها وانسخ من فوق' : short ? 'تم النسخ' : 'نسخت الطويل'
     }
     const del = el('button', 'حذف', 'del')
     del.onclick = async () => {

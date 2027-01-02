@@ -508,3 +508,32 @@ addEventListener('pageshow', e => {
   }, {passive: true})
   first.querySelector('.lm-down').addEventListener('click', () => scrollTo({top: first.offsetHeight - 10, behavior: 'smooth'}))
 })()
+
+;(() => {
+  const done = new Map()
+  const shorten = async long => {
+    if (done.has(long)) return done.get(long)
+    try {
+      const res = await fetch('api/short', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: long}), signal: AbortSignal.timeout(8000)})
+      const data = await res.json()
+      if (!data.status) return long
+      done.set(long, data.shortUrl)
+      return data.shortUrl
+    } catch {
+      return long
+    }
+  }
+  window.lamsaCopy = async long => {
+    const link = shorten(long)
+    let copied = true
+    try {
+      if (window.ClipboardItem && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({'text/plain': link.then(text => new Blob([text], {type: 'text/plain'}))})])
+      } else await navigator.clipboard.writeText(await link)
+    } catch {
+      try { await navigator.clipboard.writeText(await link) } catch { copied = false }
+    }
+    const text = await link
+    return {text, copied, short: text !== long}
+  }
+})()
