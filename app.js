@@ -235,6 +235,9 @@
     start = sessionStorage.getItem('lamsaStart') || ''
     sessionStorage.removeItem('lamsaStart')
   } catch {}
+  const asked = location.hash.slice(1)
+  if (/^(home|create|mine)\.html$/.test(asked) && !history.state) start = asked
+  if (location.hash) history.replaceState(history.state, '', 'app.html')
   const first = start && !start.startsWith('app.html') ? start : history.state?.url || 'home.html'
   history.replaceState({url: first, depth: history.state?.depth || 0}, '')
   state = history.state

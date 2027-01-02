@@ -5,7 +5,7 @@
   "lang": "ar",
   "dir": "rtl",
   "start_url": "app.html",
-  "scope": "./",
+  "scope": "app.html",
   "display": "standalone",
   "theme_color": "#ffd3e4",
   "background_color": "#ffe9f1",
@@ -30,7 +30,7 @@
   "shortcuts": [
     {
       "name": "رسالة جديدة",
-      "url": "create.html",
+      "url": "app.html#create.html",
       "icons": [
         {
           "src": "icon-192.png",
@@ -40,7 +40,7 @@
     },
     {
       "name": "كتاباتي",
-      "url": "mine.html",
+      "url": "app.html#mine.html",
       "icons": [
         {
           "src": "icon-192.png",
