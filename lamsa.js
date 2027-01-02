@@ -327,7 +327,11 @@ addEventListener('pageshow', e => {
     '<div class="lm-sec"><a class="lm-quote lm-day" href="create.html"><small>جملة اليوم</small><span>' + today + '</span></a></div>' +
     '<div class="lm-sec">' + head('اختار المفاجأة', 'كل وحدة لها طريقة فتح خاصة') +
     make(kinds, ([id, name, text, c]) => '<a class="lm-row" href="create.html#' + id + '"><i style="--c:' + c + '"><img src="' + id + '.svg" alt=""></i><div><b>' + name + '</b><small>' + text + '</small></div></a>') + '</div>' +
-    '<div class="lm-sec">' + head('كيف تشتغل', 'ثلاث خطوات وخلصت') + '<ol class="lm-steps"><li><b>اختار المفاجأة</b><small>شمع، قلب، وردة وغيرها</small></li><li><b>اكتب ولوّن</b><small>كلامك بالخط واللون اللي تحبه</small></li><li><b>أرسل الرابط</b><small>بالواتساب أو أي مكان</small></li></ol></div>' +
+    '<div class="lm-sec">' + head('كيف تشتغل', 'ثلاث خطوات وخلصت') + '<div class="lm-how"><div class="lm-screen">' +
+    '<div class="lm-scene s1"><img src="cake.svg" alt=""><img src="heart.svg" alt=""><img src="rose.svg" alt=""><i></i></div>' +
+    '<div class="lm-scene s2"><div class="lm-paper"><span>إلى أغلى إنسان</span><span>كل يوم معك أحلى</span><span>من اللي قبله</span></div><i></i><i></i><i></i></div>' +
+    '<div class="lm-scene s3"><img class="lm-send" src="h-letter.svg" alt=""><img class="lm-get-heart" src="h-heart.svg" alt=""><em></em><b>وصلت لمستك</b></div></div>' +
+    '<div class="lm-picks">' + make([['اختار المفاجأة', 'شمع، قلب، وردة وغيرها'], ['اكتب ولوّن', 'كلامك باللون اللي تحبه'], ['أرسل الرابط', 'بالواتساب أو أي مكان']], ([t, d]) => '<button type="button"><i></i><b>' + t + '</b><small>' + d + '</small></button>') + '</div></div></div>' +
     '<div class="lm-sec">' + head('كلام جاهز', 'اضغط على أي جملة وتنكتب لك') +
     make(texts, text => '<a class="lm-quote" href="create.html">' + text + '</a>') + '</div>' +
     '<div class="lm-sec">' + head('ليش لمسة؟', 'بسيطة وخفيفة') + '<div class="lm-why"><div><b>بدون تسجيل</b><small>افتح واكتب على طول</small></div><div><b>تحفظ كتاباتك</b><small>ترجع لها وتعدّلها</small></div><div><b>صور تذكارية</b><small>تظهر في رسالتك على جهازك</small></div><div><b>بدون نت</b><small>التطبيق يفتح حتى لو انقطع</small></div></div></div>' +
@@ -353,6 +357,25 @@ addEventListener('pageshow', e => {
     }
   }), {threshold: [0, .08]})
   home.querySelectorAll('.lm-sec>*').forEach(x => seen.observe(x))
+  const how = home.querySelector('.lm-how')
+  const scenes = [...how.querySelectorAll('.lm-scene')]
+  const picks = [...how.querySelectorAll('.lm-picks button')]
+  let step = 0
+  const go = n => {
+    step = (n + 3) % 3
+    ;[scenes, picks].forEach(list => list.forEach((x, i) => {
+      x.classList.remove('on')
+      x.offsetWidth
+      x.classList.toggle('on', i === step)
+    }))
+  }
+  picks.forEach((x, i) => {
+    x.onclick = () => go(i)
+    x.querySelector('i').addEventListener('animationend', () => go(step + 1))
+  })
+  how.querySelector('.lm-screen').onclick = () => go(step + 1)
+  new IntersectionObserver(([x]) => how.classList.toggle('play', x.isIntersecting), {threshold: .25}).observe(how)
+  go(0)
   const up = document.createElement('button')
   up.type = 'button'
   up.className = 'lm-up'
