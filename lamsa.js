@@ -415,3 +415,76 @@ addEventListener('pageshow', e => {
     setTimeout(() => lamsaGo(mail.href), 650)
   })
 })()
+
+;(() => {
+  if (!document.documentElement.classList.contains('app')) return
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (calm) return
+  const soft = 'cubic-bezier(.22,1,.36,1)'
+  const press = 'button, .lm-write, .lm-row, .lm-quote, .lm-why>div, article a, label.upload, summary, .lm-mail, .start'
+  let held = null
+  addEventListener('pointerdown', e => {
+    held = e.target.closest(press)
+    if (!held || held.closest('.lm-bar')) return held = null
+    held.animate([{scale: 1}, {scale: .94}], {duration: 140, easing: soft, fill: 'forwards', id: 'press'})
+  }, {passive: true})
+  const release = () => {
+    if (!held) return
+    held.getAnimations().filter(a => a.id === 'press').forEach(a => a.cancel())
+    held.animate([{scale: .94}, {scale: 1.035, offset: .55}, {scale: 1}], {duration: 420, easing: soft})
+    held = null
+  }
+  addEventListener('pointerup', release, {passive: true})
+  addEventListener('pointercancel', release, {passive: true})
+
+  document.querySelectorAll('#app-home details').forEach(box => {
+    const head = box.querySelector('summary')
+    let run, open = false
+    head.addEventListener('click', e => {
+      e.preventDefault()
+      const from = box.offsetHeight
+      if (run) run.cancel()
+      open = !open
+      box.open = true
+      const full = box.offsetHeight
+      box.open = false
+      const shut = box.offsetHeight
+      box.open = true
+      box.style.overflow = 'hidden'
+      box.style.boxSizing = 'border-box'
+      run = box.animate({height: [from + 'px', (open ? full : shut) + 'px']}, {duration: 480, easing: soft})
+      run.onfinish = () => {
+        box.open = open
+        box.style.overflow = ''
+      }
+    })
+  })
+
+  const seen = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return
+    x.target.classList.remove('lm-wait')
+    seen.unobserve(x.target)
+  }), {threshold: .1})
+  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('section>*, #list>article').forEach(x => {
+    if (x.closest('#app-home') || x.getBoundingClientRect().top < innerHeight) return
+    x.classList.add('lm-soft', 'lm-wait')
+    seen.observe(x)
+  }))
+
+  const first = document.querySelector('.lm-first')
+  if (!first) return
+  let queued = false
+  addEventListener('scroll', () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(() => {
+      queued = false
+      const k = Math.min(1, scrollY / (first.offsetHeight || 1))
+      const stage = first.querySelector('.lm-stage')
+      stage.style.translate = '0 ' + k * 70 + 'px'
+      stage.style.scale = 1 - k * .18
+      first.style.opacity = 1 - k * .7
+    })
+  }, {passive: true})
+  first.querySelector('.lm-down').addEventListener('click', () => scrollTo({top: first.offsetHeight - 10, behavior: 'smooth'}))
+})()

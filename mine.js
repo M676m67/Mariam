@@ -40,12 +40,13 @@ function draw() {
       }
     }
     const del = el('button', 'حذف', 'del')
-    del.onclick = () => {
+    del.onclick = async () => {
       if (del.textContent === 'حذف') {
         del.textContent = 'أكيد؟'
         setTimeout(() => del.textContent = 'حذف', 3000)
         return
       }
+      await card.animate([{opacity: 1, translate: '0', scale: 1}, {opacity: 0, translate: '-60% 0', scale: .9}], {duration: 360, easing: 'ease-in', fill: 'forwards'}).finished
       try { localStorage.setItem('lamsaBox', JSON.stringify(box().filter(y => y.id !== x.id))) } catch {}
       draw()
     }

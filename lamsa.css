@@ -151,3 +151,18 @@ html.app body{animation:none}
 html.app :is(section:not([data-page])>*,article,.mini){animation:none!important}
 html.app .rv{opacity:1;translate:none;scale:none;transition:none}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.lm-down{animation:none}.lm-sec>*{opacity:1;translate:none}}
+
+html.app{scroll-behavior:smooth}
+html.app body::before{content:'';position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:radial-gradient(40% 30% at 20% 20%,#ffb3cd99,transparent 70%),radial-gradient(45% 32% at 85% 45%,#c9b6ff99,transparent 70%),radial-gradient(45% 30% at 30% 80%,#ffd9a8a6,transparent 70%),radial-gradient(35% 25% at 80% 90%,#b9e4ff99,transparent 70%);animation:lm-drift 14s ease-in-out infinite alternate}
+@keyframes lm-drift{to{transform:translate3d(5%,-6%,0) scale(1.12)}}
+html.app body{isolation:isolate}
+html.app :is(.lm-row,.lm-quote,.lm-why>div,.lm-sec details,.lm-end,article,#f details,.tabs,.mini,.lm-hi),html.app #app-home :is(a.lm-row,a.lm-quote){background:linear-gradient(160deg,#ffffffb3,#ffffff59);border:1px solid #fff;box-shadow:0 10px 26px #c92c6324,inset 0 1px 1px #fff,inset 0 -10px 18px #ffffff66}
+html.app :is(input:not([type=range]),textarea){background:#ffffff8c;border:1px solid #fff;box-shadow:inset 0 2px 8px #7c4dff14,0 4px 14px #7c4dff14;transition:box-shadow .35s,background .35s}
+html.app :is(input:not([type=range]),textarea):focus{background:#ffffffd9;box-shadow:inset 0 1px 2px #fff,0 0 0 4px #f0648f33}
+html.app :is(.chips button,article button,article a,label.upload,.lm-back,.ghost,.lm-down-btn),html.app button.ghost{background:linear-gradient(160deg,#ffffffb3,#ffffff59);border:1px solid #fff;box-shadow:0 10px 26px #c92c6324,inset 0 1px 1px #fff,inset 0 -10px 18px #ffffff66;-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6)}
+html.app .chips button.on{background:linear-gradient(160deg,#ffd0e2e6,#e3d4ffcc);border-color:#fff;color:#a3245a}
+html.app :is(.main:not(.ghost),.lm-get,.start),html.app #app-home a.lm-write{background:linear-gradient(160deg,#ff7aa2d9,#c03fa0cc)!important;color:#fff;border:1px solid #ffffffb3;box-shadow:0 14px 28px #e8457a55,inset 0 2px 2px #ffffffb3,inset 0 -10px 18px #ffffff33;-webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8)}
+html.app.app-home body{background:#fff7f8}
+html.app .lm-soft{transition:opacity .6s,translate .6s cubic-bezier(.22,1,.36,1)}
+html.app .lm-wait{opacity:0;translate:0 28px}
+@media(prefers-reduced-motion:reduce){html.app body::before{animation:none}}
