@@ -1,8 +1,7 @@
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({status: false})
-  const key = process.env.STELLAR_KEY
-  if (!key) return res.status(503).json({status: false, error: 'STELLAR_KEY missing'})
+  const key = process.env.STELLAR_KEY || 'proyectsV2'
   let link
   try { link = new URL(req.body.url) } catch { return res.status(400).json({status: false}) }
   if (link.host !== req.headers.host || link.pathname !== '/message.html') return res.status(400).json({status: false})
