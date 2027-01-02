@@ -36,7 +36,11 @@
 
   let leaving
   window.lamsaGo = url => {
-    if (window.lamsaInner) return void parent.lamsaGo(new URL(url, location.href).href)
+    if (window.lamsaInner) {
+      parent.lamsaGo(new URL(url, location.href).href, window.lamsaFrom)
+      window.lamsaFrom = null
+      return
+    }
     clearTimeout(leaving)
     document.body.classList.add('lm-leave')
     leaving = setTimeout(() => {
@@ -313,11 +317,14 @@ addEventListener('pageshow', e => {
   const head = (title, text) => '<h3>' + title + '</h3><p class="lm-sub">' + text + '</p>'
   const kinds = [['cake', 'شمع الميلاد', 'يطفّي الشمع وتنفتح له رسالتك', '#ffd6e2'], ['heart', 'نبض القلب', 'يلمس القلب ويحس بكلامك', '#ffe0dc'], ['halves', 'نصّين قلب', 'يجمع النصين وترجعون واحد', '#e6dbff'], ['rose', 'وردة البتلات', 'ينتف الوردة بتلة بتلة لين توصل', '#ffe6c7'], ['scratch', 'اكشط واعرف', 'يكشط بإصبعه ويطلع المستخبي', '#d8f5e6'], ['lantern', 'الفانوس', 'ينوّر الفانوس لرمضان والمناسبات', '#fff1b8']]
   const texts = ['كل يوم معك أحلى من اللي قبله', 'كل عام وأنت بخير، الله يحقق لك كل اللي تتمناه', 'اشتقت لك أكثر مما تتخيل', 'شكرًا لأنك موجود في حياتي', 'أنا آسف، وغلاتك عندي أكبر من أي زعل']
-  home.innerHTML = '<div class="lm-first"><div class="lm-top"><small>لمسة</small><b>قلها بلمسة</b></div><div class="lm-stage">' +
+  const hour = new Date().getHours()
+  const today = texts[Math.floor(Date.now() / 864e5) % texts.length]
+  home.innerHTML = '<div class="lm-first"><div class="lm-top"><small>' + (hour >= 4 && hour < 12 ? 'صباح الورد' : 'مساء الورد') + '</small><b>قلها بلمسة</b></div><div class="lm-stage">' +
     fly.map((n, i) => '<img class="lm-fly f' + (i + 1) + '" src="h-' + n + '.svg" alt="">').join('') +
     '<a class="lm-mail" href="create.html" aria-label="اكتب رسالة"><img src="h-heart.svg" alt=""></a></div>' +
     '<a class="lm-write" href="create.html">اكتب رسالة</a><p>تنفتح عندهم كأنها هدية</p><i class="lm-down" aria-hidden="true"></i></div>' +
     '<div class="lm-sec">' + head('رسالة ما تنقرأ وبس', 'في لمسة تكتب كلامك، وتختار طريقة فتحه، وترسله رابط. اللي يستلمه يتفاعل معه بإصبعه قبل ما يقرأه، فتصير الرسالة لحظة يتذكرها.') + '</div>' +
+    '<div class="lm-sec"><a class="lm-quote lm-day" href="create.html"><small>جملة اليوم</small><span>' + today + '</span></a></div>' +
     '<div class="lm-sec">' + head('اختار المفاجأة', 'كل وحدة لها طريقة فتح خاصة') +
     make(kinds, ([id, name, text, c]) => '<a class="lm-row" href="create.html#' + id + '"><i style="--c:' + c + '"><img src="' + id + '.svg" alt=""></i><div><b>' + name + '</b><small>' + text + '</small></div></a>') + '</div>' +
     '<div class="lm-sec">' + head('كيف تشتغل', 'ثلاث خطوات وخلصت') + '<ol class="lm-steps"><li><b>اختار المفاجأة</b><small>شمع، قلب، وردة وغيرها</small></li><li><b>اكتب ولوّن</b><small>كلامك بالخط واللون اللي تحبه</small></li><li><b>أرسل الرابط</b><small>بالواتساب أو أي مكان</small></li></ol></div>' +
@@ -336,20 +343,34 @@ addEventListener('pageshow', e => {
   last.querySelector('small').textContent = first ? 'عندك ' + saved.length + ' في كتاباتي' : 'اكتب أول رسالة'
   if (first) last.href = 'create.html#edit-' + encodeURIComponent(first.id)
   home.querySelectorAll('.lm-quote').forEach(a => a.addEventListener('click', () => {
-    try { sessionStorage.setItem('lamsaText', a.textContent) } catch {}
+    try { sessionStorage.setItem('lamsaText', a.querySelector('span')?.textContent || a.textContent) } catch {}
   }))
   const seen = new IntersectionObserver(list => list.forEach(x => {
-    if (!x.isIntersecting) return
-    x.target.classList.add('seen')
-    seen.unobserve(x.target)
-  }), {threshold: .15})
+    if (x.intersectionRatio >= .08) x.target.classList.add('seen')
+    else if (!x.isIntersecting) {
+      x.target.classList.remove('seen')
+      x.target.classList.toggle('above', x.boundingClientRect.top < 0)
+    }
+  }), {threshold: [0, .08]})
   home.querySelectorAll('.lm-sec>*').forEach(x => seen.observe(x))
+  const up = document.createElement('button')
+  up.type = 'button'
+  up.className = 'lm-up'
+  up.setAttribute('aria-label', 'إلى فوق')
+  up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>'
+  up.onclick = () => scrollTo({top: 0, behavior: 'smooth'})
+  document.body.append(up)
+  addEventListener('scroll', () => up.classList.toggle('show', scrollY > innerHeight), {passive: true})
   hero.before(home)
   const mail = home.querySelector('.lm-mail')
   mail.addEventListener('click', e => {
     e.preventDefault()
+    if (mail.classList.contains('open')) return
     mail.classList.add('open')
-    setTimeout(() => lamsaGo(mail.href), 650)
+    navigator.vibrate?.(18)
+    const r = mail.getBoundingClientRect()
+    window.lamsaFrom = {x: r.left + r.width / 2, y: r.top + r.height / 2}
+    setTimeout(() => lamsaGo(mail.href), 280)
   })
 })()
 
@@ -398,15 +419,23 @@ addEventListener('pageshow', e => {
   })
 
   const seen = new IntersectionObserver(list => list.forEach(x => {
-    if (!x.isIntersecting) return
-    x.target.classList.remove('lm-wait')
-    seen.unobserve(x.target)
-  }), {threshold: .1})
-  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('section>*, #list>article').forEach(x => {
-    if (x.closest('#app-home') || x.getBoundingClientRect().top < innerHeight) return
+    if (x.intersectionRatio >= .06) x.target.classList.remove('lm-wait')
+    else if (!x.isIntersecting) {
+      x.target.classList.add('lm-wait')
+      x.target.classList.toggle('above', x.boundingClientRect.top < 0)
+    }
+  }), {threshold: [0, .06]})
+  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('#f section>*, #list>article').forEach((x, i) => {
     x.classList.add('lm-soft', 'lm-wait')
+    x.style.transitionDelay = Math.min(i, 5) * .06 + 's'
     seen.observe(x)
   }))
+  addEventListener('click', e => {
+    const a = e.target.closest('.lm-write, .lm-row, .lm-quote, .start')
+    if (a) window.lamsaFrom = {x: e.clientX, y: e.clientY}
+  }, true)
+  window.lamsaEnter = () => document.querySelectorAll('.lm-first>*:not(.lm-down), body>#list, body>h1').forEach((x, i) =>
+    x.animate([{opacity: 0, translate: '0 44px', scale: .9}, {opacity: 1, translate: '0 0', scale: 1}], {duration: 800, delay: i * 110, easing: 'cubic-bezier(.2,.9,.3,1.25)', fill: 'backwards'}))
 
   const first = document.querySelector('.lm-first')
   if (!first) return

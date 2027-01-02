@@ -1,4 +1,4 @@
-const CACHE = 'lamsa-v10'
+const CACHE = 'lamsa-v11'
 const FILES = ['app.html', 'app.js', 'mine.html', 'home.html', 'create.html', 'message.html', 'home.css', 'create.css', 'message.css', 'mine.css', 'lamsa.css', 'home.js', 'create.js', 'message.js', 'mine.js', 'lamsa.js', 'icon-192.png', 'icon-512.png', 'h-heart.svg', 'h-star.svg', 'h-flower.svg', 'h-letter.svg', 'h-balloon.svg', 'cake.svg', 'heart.svg', 'halves.svg', 'rose.svg', 'petal.svg', 'scratch.svg', 'lantern.svg', 'letter.svg', 'flower.svg', 'star.svg', 'balloon.svg']
 
 self.addEventListener('install', e => {

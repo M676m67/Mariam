@@ -50,6 +50,7 @@
       rest(to)
       if (to !== current) {
         current = to
+        navigator.vibrate?.(12)
         lamsaGo(to.href)
       }
     }
@@ -88,14 +89,51 @@
     if (pending || !frame) return history.state.url
     try { return short(frame.contentWindow.location.href) } catch { return history.state.url }
   }
-  const show = (url, back) => {
+  const born = performance.now()
+  const soft = 'cubic-bezier(.22,1,.36,1)'
+  const circle = (p, r) => 'circle(' + r + ' at ' + p.x + 'px ' + p.y + 'px)'
+  const reveal = () => {
+    if (!splash.isConnected || splash.dataset.going) return
+    splash.dataset.going = '1'
+    setTimeout(() => {
+      splash.classList.add('go')
+      setTimeout(() => frame.contentWindow.lamsaEnter?.(), 250)
+      setTimeout(() => splash.remove(), 900)
+    }, Math.max(0, 1700 - (performance.now() - born)))
+  }
+  const swap = (old, next, back, from) => {
+    if (calm) return old.remove()
+    const done = run => run.onfinish = () => {
+      old.remove()
+      next.getAnimations().forEach(a => a.cancel())
+    }
+    if (from && !back) {
+      next.style.zIndex = 2
+      const run = next.animate({clipPath: [circle(from, '30px'), circle(from, '150%')]}, {duration: 720, easing: 'cubic-bezier(.65,0,.25,1)'})
+      run.onfinish = () => {
+        next.style.zIndex = ''
+        old.remove()
+      }
+      return
+    }
+    if (from) {
+      old.style.zIndex = 2
+      next.animate([{scale: 1.08}, {scale: 1}], {duration: 650, easing: soft})
+      done(old.animate([{clipPath: circle(from, '150%'), opacity: 1}, {opacity: 1, offset: .8}, {clipPath: circle(from, '0px'), opacity: 0}], {duration: 650, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards'}))
+      return
+    }
+    const ease = {duration: 560, easing: soft, fill: 'both'}
+    next.animate([{opacity: 0, translate: back ? '30% 0' : '0 40px', scale: .96}, {opacity: 1, translate: '0 0', scale: 1}], ease)
+    done(old.animate([{opacity: 1, translate: '0 0', scale: 1}, {opacity: 0, translate: back ? '-30% 0' : '0 0', scale: .94}], {...ease, duration: 420}))
+  }
+  const show = (url, back, from) => {
     pending?.remove()
     const next = pending = document.createElement('iframe')
     next.title = 'لمسة'
     next.allow = 'clipboard-write'
     next.src = url
     const name = url.split('.')[0]
-    bar.style.display = name === 'message' ? 'none' : ''
+    bar.classList.toggle('away', name === 'message')
     select(name)
     next.onload = () => {
       if (pending !== next) return
@@ -103,28 +141,22 @@
       const old = frame
       frame = next
       next.classList.add('on')
-      if (splash.isConnected) {
-        setTimeout(() => splash.classList.add('go'), 700)
-        setTimeout(() => splash.remove(), 1400)
-      }
-      if (!old) return
-      if (calm) return old.remove()
-      const ease = {duration: 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both'}
-      const from = back ? {opacity: 0, translate: '40% 0'} : {opacity: 0, translate: '0 22px'}
-      next.animate([from, {opacity: 1, translate: '0 0'}], ease)
-      old.animate([{opacity: 1, translate: '0 0'}, {opacity: 0, translate: back ? '-40% 0' : '0 0'}], {...ease, duration: 300}).onfinish = () => old.remove()
+      reveal()
+      if (old) swap(old, next, back, from)
     }
     stage.append(next)
   }
 
-  window.lamsaGo = url => {
+  let state
+  window.lamsaGo = (url, from) => {
     const to = short(url)
-    const from = here()
-    if (to === from) return show(to)
+    const now = here()
+    if (to === now) return show(to)
     const depth = history.state.depth
-    history.replaceState({url: from, depth}, '')
-    history.pushState({url: to, depth: depth + 1}, '')
-    show(to)
+    history.replaceState({...history.state, url: now}, '')
+    state = {url: to, depth: depth + 1, from: from || null}
+    history.pushState(state, '')
+    show(to, false, from)
   }
   window.lamsaBack = () => history.state.depth ? history.back() : lamsaGo('home.html')
   bar.addEventListener('click', e => {
@@ -134,7 +166,13 @@
       lamsaGo(a.href)
     }
   })
-  addEventListener('popstate', e => e.state && show(e.state.url, true))
+  addEventListener('popstate', e => {
+    if (!e.state) return
+    const left = state
+    state = e.state
+    const back = !left || state.depth < left.depth
+    show(state.url, back, back ? left?.from : state.from)
+  })
 
   let start = ''
   try {
@@ -143,5 +181,6 @@
   } catch {}
   const first = start && !start.startsWith('app.html') ? start : history.state?.url || 'home.html'
   history.replaceState({url: first, depth: history.state?.depth || 0}, '')
+  state = history.state
   show(first)
 })()
